@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="light dark">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Packets — a working notebook</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,6 +17,11 @@
   --pen-blue:#1b4fd8; --pen-red:#cf2233; --pen-green:#1f7a4d; --pen-amber:#b5730a;
   --hl-cyan:#25dcc9; --hl-yellow:#ffe94a; --hl-lime:#9ce84f; --hl-orange:#ff8c3d; --hl-magenta:#f52fbb;
   --rule:#c2c7d0;
+  --code-bg:#e6e9ee;
+  --panel-bg:#eef0f3;
+  --out-bg:#fbfcfd;
+  --field-bg:#fff;
+  --hl-ink:#15181e;
   --shadow:0 1px 0 rgba(21,24,30,.16), 0 10px 30px -18px rgba(21,24,30,.5);
   --f-display:'Archivo',system-ui,sans-serif;
   --f-body:'Instrument Sans',system-ui,sans-serif;
@@ -39,7 +45,7 @@ body{
 }
 h1,h2,h3,h4,h5{font-family:var(--f-display);font-weight:800;letter-spacing:-.025em;line-height:1.07;margin:0}
 a{color:var(--pen-blue)}
-code,kbd{font-family:var(--f-mono);font-size:.86em;background:#e6e9ee;padding:.08em .3em;border-radius:2px}
+code,kbd{font-family:var(--f-mono);font-size:.86em;background:var(--code-bg);padding:.08em .3em;border-radius:2px}
 pre{font-family:var(--f-mono);font-size:12.5px;line-height:1.5;background:var(--white);border:1.5px solid var(--ink);
   padding:12px 14px;overflow-x:auto;margin:18px 0;box-shadow:var(--shadow)}
 pre code{background:none;padding:0;font-size:inherit}
@@ -103,6 +109,86 @@ pre code{background:none;padding:0;font-size:inherit}
 
 .prog i{display:block;height:100%;width:0;background:var(--pen-red)}
 
+/* ============ THEME ============ */
+:root{color-scheme:light}
+html[data-theme="dark"]{
+  color-scheme:dark;
+  --paper:#11151a;
+  --paper-2:#171c23;
+  --white:#1a2029;
+  --grid:#1b2129;
+  --grid-major:#252e39;
+  --ink:#e8ebef;
+  --ink-soft:#a8b1bd;
+  --ink-faint:#8b95a3;
+  --pen-blue:#7aa2f7;
+  --pen-red:#f7768e;
+  --pen-green:#7fd39b;
+  --pen-amber:#e0af68;
+  --rule:#2b3440;
+  --code-bg:#222a34;
+  --panel-bg:#1d232c;
+  --out-bg:#0d1116;
+  --field-bg:#0d1116;
+  --shadow:0 1px 0 rgba(0,0,0,.5), 0 10px 30px -18px rgba(0,0,0,.9);
+}
+/* highlighter stays saturated in both themes, so its text is pinned dark */
+html[data-theme="dark"] .idxitem>a:hover,
+html[data-theme="dark"] #idxmenu a:hover,
+html[data-theme="dark"] button.b:hover,
+html[data-theme="dark"] .chip:hover,
+html[data-theme="dark"] abbr[title]:hover,
+html[data-theme="dark"] abbr[title]:focus-visible,
+html[data-theme="dark"] .idxarrow:hover,
+html[data-theme="dark"] .out .hi,
+html[data-theme="dark"] mark{color:var(--hl-ink)}
+html[data-theme="dark"] .idxitem>a:hover b{color:var(--pen-red)}
+html[data-theme="dark"] .hexgrid .hb{color:var(--hl-ink)}
+html[data-theme="dark"] .hexgrid .hb[style*="transparent"]{color:var(--ink)}
+/* inverted chips read as ink-on-paper in light, so flip them in dark */
+html[data-theme="dark"] .chip[aria-pressed="true"],
+html[data-theme="dark"] .chip.on,
+html[data-theme="dark"] button.b.on,
+html[data-theme="dark"] .idxitem.on>a,
+html[data-theme="dark"] .idxarrow[aria-expanded="true"]{background:var(--ink);color:var(--paper)}
+html[data-theme="dark"] .idxitem.on>a b,
+html[data-theme="dark"] .idxarrow[aria-expanded="true"]{color:var(--hl-yellow)}
+html[data-theme="dark"] .expand{color:var(--ink-faint)}
+html[data-theme="dark"] .topbar{background:rgba(17,21,26,.96)}
+html[data-theme="dark"] img,
+html[data-theme="dark"] svg text{fill:currentColor}
+
+/* ============ theme toggle ============ */
+.themetog{
+  position:fixed;
+  top:calc(var(--bar-h, 40px) + 12px);
+  right:max(14px, calc(50vw - (var(--maxw)/2) + 20px));
+  z-index:85;
+  width:26px;height:26px;padding:0;
+  display:flex;align-items:center;justify-content:center;
+  border:none;background:none;box-shadow:none;
+  color:var(--ink-soft);
+  cursor:pointer;
+  opacity:.75;
+  transition:color .14s ease,opacity .14s ease,transform .12s ease;
+}
+.themetog svg{width:26px;height:26px;display:block;
+  stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.themetog:hover{color:var(--pen-red);opacity:1;transform:rotate(12deg)}
+.themetog:active{transform:rotate(12deg) translateY(1px)}
+.themetog:focus-visible{outline:2.5px solid var(--pen-blue);outline-offset:4px;border-radius:3px;opacity:1}
+.themetog .tt-moon{display:none}
+html[data-theme="dark"] .themetog .tt-sun{display:none}
+html[data-theme="dark"] .themetog .tt-moon{display:block}
+@media(prefers-reduced-motion:reduce){.themetog:hover,.themetog:active{transform:none}}
+@media(max-width:640px){
+  .themetog{right:12px;width:24px;height:24px;top:calc(var(--bar-h, 40px) + 9px)}
+  .themetog svg{width:24px;height:24px}
+}
+}
+}
+
+
 /* ---------- paste-your-own-capture ---------- */
 details.paste{border:1.5px dashed var(--ink);border-radius:2px;margin:10px 0 0;background:var(--paper-3)}
 
@@ -118,7 +204,7 @@ details.paste[open]>summary::before{content:"▾ "}
 details.paste .pnote{margin:0 11px 8px;font-size:12.5px;color:var(--ink-soft)}
 
 details.paste textarea{width:calc(100% - 22px);margin:0 11px;font-family:var(--f-mono);font-size:11.5px;
-  background:#fff;border:1.5px solid var(--ink);border-radius:2px;padding:7px;color:var(--ink);resize:vertical}
+  background:var(--field-bg);border:1.5px solid var(--ink);border-radius:2px;padding:7px;color:var(--ink);resize:vertical}
 
 details.paste .ctrl{padding:0 11px 10px}
 
@@ -142,6 +228,10 @@ abbr[title]:focus-visible{outline:2px solid var(--pen-blue);outline-offset:2px;b
 /* ---------- print ---------- */
 @media print{
   @page{margin:16mm 14mm}
+  html[data-theme="dark"]{--ink:#000;--ink-soft:#333;--ink-faint:#444;--rule:#999;
+    --paper:#fff;--paper-2:#fff;--white:#fff;--code-bg:#eee;--panel-bg:#eee;--out-bg:#fff;
+    --pen-blue:#00308f;--pen-red:#a3121f;--pen-green:#14532d;--pen-amber:#7a4a00}
+  .themetog{display:none!important}
   html,body{background:#fff!important;background-image:none!important;color:#000;font-size:10.5pt}
   .topbar,#idxmenu,.prog,.skip{display:none!important}
   .wrap{max-width:none;padding:0}
@@ -253,13 +343,13 @@ table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
 tr:last-child td{border-bottom:0}
 th{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.11em;text-transform:uppercase;color:var(--ink-soft);
-  font-weight:500;background:#eef0f3;border-bottom:1.5px solid var(--ink)}
+  font-weight:500;background:var(--panel-bg);border-bottom:1.5px solid var(--ink)}
 td code{font-size:12px}
 
 /* drills */
 details.drill{border:1.5px solid var(--ink);background:var(--white);margin:22px 0;max-width:70ch;box-shadow:var(--shadow)}
 details.drill > summary{cursor:pointer;list-style:none;padding:9px 14px;font-family:var(--f-mono);font-size:11px;
-  letter-spacing:.13em;text-transform:uppercase;color:var(--ink-soft);background:#eef0f3;border-bottom:1.5px solid var(--ink)}
+  letter-spacing:.13em;text-transform:uppercase;color:var(--ink-soft);background:var(--panel-bg);border-bottom:1.5px solid var(--ink)}
 details.drill > summary::-webkit-details-marker{display:none}
 details.drill > summary::before{content:"[+] ";color:var(--pen-red)}
 details.drill[open] > summary::before{content:"[−] "}
@@ -270,7 +360,7 @@ details.drill .in{padding:6px 14px 12px}
 /* lab / interactive */
 .lab{margin:26px 0;border:1.5px solid var(--ink);background:var(--white);box-shadow:var(--shadow)}
 .lab-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
-  padding:7px 12px;background:#eef0f3;border-bottom:1.5px solid var(--ink)}
+  padding:7px 12px;background:var(--panel-bg);border-bottom:1.5px solid var(--ink)}
 .lab-ttl{font-family:var(--f-mono);font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--ink)}
 .lab-ttl::before{content:"▚ ";color:var(--pen-red)}
 .lab-bd{padding:13px}
@@ -285,7 +375,7 @@ input.t,select.t{font-family:var(--f-mono);font-size:12px;background:var(--white
   border:1.5px solid var(--ink);padding:3px 6px;border-radius:2px}
 input[type=range]{accent-color:var(--pen-red)}
 label.lbl{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}
-.out{font-family:var(--f-mono);font-size:12px;line-height:1.62;background:#fbfcfd;border:1px solid var(--rule);
+.out{font-family:var(--f-mono);font-size:12px;line-height:1.62;background:var(--out-bg);border:1px solid var(--rule);
   padding:9px 11px;overflow-x:auto;max-height:22rem;overflow-y:auto;white-space:pre-wrap;word-break:break-word}
 .out .hi{background:var(--hl-yellow);font-weight:700}
 .out .b{color:var(--pen-blue)}
@@ -303,6 +393,13 @@ footer{margin-top:60px;border-top:2.5px solid var(--ink);padding:22px 0 10px;col
 .skip{position:absolute;left:-9999px}
 .skip:focus{left:10px;top:10px;background:var(--white);padding:8px 12px;z-index:99;border:1.5px solid var(--ink)}
 </style>
+<script>
+(function(){try{
+  var s=localStorage.getItem("nb-theme");
+  var d=s?s:(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
+  document.documentElement.setAttribute("data-theme",d);
+}catch(e){document.documentElement.setAttribute("data-theme","light");}})();
+</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -315,6 +412,14 @@ footer{margin-top:60px;border-top:2.5px solid var(--ink);padding:22px 0 10px;col
   <div class="prog"><i id="prog"></i></div>
 </div>
 
+<button class="themetog" id="themetog" type="button" aria-pressed="false" title="Switch colour theme">
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <g class="tt-sun"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.4v2.6M12 19v2.6M2.4 12h2.6M19 12h2.6M5.2 5.2l1.9 1.9M16.9 16.9l1.9 1.9M18.8 5.2l-1.9 1.9M7.1 16.9l-1.9 1.9"/></g>
+    <g class="tt-moon"><path d="M20.5 14.2A8.6 8.6 0 0 1 9.8 3.5a8.6 8.6 0 1 0 10.7 10.7z"/></g>
+  </svg>
+  <span class="skip" id="tt-sr">theme</span>
+</button>
+
 <div id="idxmenu" role="menu" aria-label="Subtopics"></div>
 
 <div class="wrap" id="main">
@@ -324,7 +429,7 @@ footer{margin-top:60px;border-top:2.5px solid var(--ink);padding:22px 0 10px;col
   <span class="stamp">The complete computer networking guide</span>
   <h1 class="title">Read the <em>bytes</em>.<br>Everything else is commentary.</h1>
   <p class="sub">Protocols are not vocabulary to be memorised. They are byte layouts with rules attached, and almost every rule exists because somebody hit a wall. This notebook keeps the layout on the left and the reason on the right.</p>
-  <p class="sub">Twenty labs are wired into the text. Where a thing is a state machine, you can step it. Where a thing is arithmetic, you can run it. The capture decoder in Part 11 is the one to come back to.</p>
+  <p class="sub">Twenty-three labs are wired into the text. Where a thing is a state machine, you can step it. Where a thing is arithmetic, you can run it. The capture decoder in Part 10 is the one to come back to.</p>
 </header>
 
 <!-- ================= PART 00 ================= -->
@@ -2125,6 +2230,35 @@ ss -tanp | head -30</code></pre>
 var $=function(id){return document.getElementById(id);};
 var reduce=function(){return matchMedia("(prefers-reduced-motion: reduce)").matches;};
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+
+
+/* ---- theme toggle ---- */
+(function(){
+  var btn=$("themetog"),root=document.documentElement,sr=$("tt-sr");
+  if(!btn)return;
+  function apply(t,persist){
+    root.setAttribute("data-theme",t);
+    btn.setAttribute("aria-pressed",t==="dark"?"true":"false");
+    btn.setAttribute("aria-label",t==="dark"?"Switch to light theme":"Switch to dark theme");
+    if(sr)sr.textContent=t==="dark"?"dark theme active":"light theme active";
+    if(persist){try{localStorage.setItem("nb-theme",t);}catch(e){}}
+  }
+  apply(root.getAttribute("data-theme")||"light",false);
+  var bar=document.querySelector(".topbar");
+  function fit(){ if(bar) root.style.setProperty("--bar-h", bar.offsetHeight+"px"); }
+  fit(); addEventListener("resize",fit);
+  if(window.ResizeObserver&&bar) new ResizeObserver(fit).observe(bar);
+  btn.addEventListener("click",function(){
+    apply(root.getAttribute("data-theme")==="dark"?"light":"dark",true);
+  });
+  /* follow the OS only while the reader has never chosen */
+  try{
+    var mq=matchMedia("(prefers-color-scheme: dark)");
+    var onchange=function(e){ if(!localStorage.getItem("nb-theme")) apply(e.matches?"dark":"light",false); };
+    if(mq.addEventListener)mq.addEventListener("change",onchange);
+    else if(mq.addListener)mq.addListener(onchange);
+  }catch(e){}
+})();
 
 /* ---- perpetual index bar: parts across, subtopics in a dropdown ---- */
 (function(){
