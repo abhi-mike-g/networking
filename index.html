@@ -109,6 +109,27 @@ pre code{background:none;padding:0;font-size:inherit}
 
 .prog i{display:block;height:100%;width:0;background:var(--pen-red)}
 
+/* ---------- lab controls: one labelled field per column ---------- */
+.ctrl{display:flex;flex-wrap:wrap;gap:13px 16px;align-items:flex-end;margin-bottom:14px}
+
+.fld{display:flex;flex-direction:column;gap:5px;min-width:6.4rem;max-width:15rem;flex:0 1 auto}
+
+.fld>.lbl{font-family:var(--f-mono);font-size:9.5px;font-weight:500;letter-spacing:.13em;
+  text-transform:uppercase;color:var(--ink-soft);white-space:nowrap;line-height:1.2}
+
+/* the inline acronym expansion is dead weight in a control label; the abbr
+   tooltip and the glossary still carry it */
+.fld>.lbl .expand{display:none}
+
+.fld>input.t,.fld>select.t{width:100%!important;min-width:0}
+
+.ctrl>button.b{align-self:flex-end}
+
+@media(max-width:560px){
+  .ctrl{gap:11px 12px}
+  .fld{min-width:5.6rem;flex:1 1 7.5rem;max-width:none}
+}
+
 /* ============ THEME ============ */
 :root{color-scheme:light}
 html[data-theme="dark"]{
@@ -158,34 +179,48 @@ html[data-theme="dark"] .topbar{background:rgba(17,21,26,.96)}
 html[data-theme="dark"] img,
 html[data-theme="dark"] svg text{fill:currentColor}
 
-/* ============ theme toggle ============ */
-.themetog{
+
+/* ============ appearance tools ============ */
+.tools{
   position:fixed;
   top:calc(var(--bar-h, 40px) + 12px);
   right:max(14px, calc(50vw - (var(--maxw)/2) + 20px));
   z-index:85;
+  display:flex;align-items:center;gap:10px;
+  transition:right .18s ease;
+}
+.tool{
   width:26px;height:26px;padding:0;
   display:flex;align-items:center;justify-content:center;
   border:none;background:none;box-shadow:none;
-  color:var(--ink-soft);
-  cursor:pointer;
-  opacity:.75;
+  color:var(--ink-soft);cursor:pointer;opacity:.75;
   transition:color .14s ease,opacity .14s ease,transform .12s ease;
 }
-.themetog svg{width:26px;height:26px;display:block;
+.tool svg{width:26px;height:26px;display:block;
   stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.themetog:hover{color:var(--pen-red);opacity:1;transform:rotate(12deg)}
+.tool:hover{color:var(--pen-red);opacity:1}
+.tool:active{transform:translateY(1px)}
+.tool:focus-visible{outline:2.5px solid var(--pen-blue);outline-offset:4px;border-radius:3px;opacity:1}
+.themetog:hover{transform:rotate(12deg)}
 .themetog:active{transform:rotate(12deg) translateY(1px)}
-.themetog:focus-visible{outline:2.5px solid var(--pen-blue);outline-offset:4px;border-radius:3px;opacity:1}
 .themetog .tt-moon{display:none}
 html[data-theme="dark"] .themetog .tt-sun{display:none}
 html[data-theme="dark"] .themetog .tt-moon{display:block}
-@media(prefers-reduced-motion:reduce){.themetog:hover,.themetog:active{transform:none}}
+/* width control: only meaningful when the viewport is wider than the standard column */
+.widthtog{display:none}
+.widthtog .wt-std{display:none}
+html[data-width="wide"] .widthtog .wt-wide{display:none}
+html[data-width="wide"] .widthtog .wt-std{display:block}
+@media(min-width:1280px){.widthtog{display:flex}}
+html[data-width="wide"]{--maxw:min(1720px, 94vw)}
+@media(min-width:1000px){
+  html[data-width="wide"] .page{grid-template-columns:230px minmax(0,1fr);gap:42px}
+}
+@media(prefers-reduced-motion:reduce){.tool:hover,.tool:active,.tools{transform:none;transition:none}}
 @media(max-width:640px){
-  .themetog{right:12px;width:24px;height:24px;top:calc(var(--bar-h, 40px) + 9px)}
-  .themetog svg{width:24px;height:24px}
-}
-}
+  .tools{right:12px;gap:8px;top:calc(var(--bar-h, 40px) + 9px)}
+  .tool{width:24px;height:24px}
+  .tool svg{width:24px;height:24px}
 }
 
 
@@ -231,7 +266,8 @@ abbr[title]:focus-visible{outline:2px solid var(--pen-blue);outline-offset:2px;b
   html[data-theme="dark"]{--ink:#000;--ink-soft:#333;--ink-faint:#444;--rule:#999;
     --paper:#fff;--paper-2:#fff;--white:#fff;--code-bg:#eee;--panel-bg:#eee;--out-bg:#fff;
     --pen-blue:#00308f;--pen-red:#a3121f;--pen-green:#14532d;--pen-amber:#7a4a00}
-  .themetog{display:none!important}
+  .tools{display:none!important}
+  html[data-width="wide"]{--maxw:1180px}
   html,body{background:#fff!important;background-image:none!important;color:#000;font-size:10.5pt}
   .topbar,#idxmenu,.prog,.skip{display:none!important}
   .wrap{max-width:none;padding:0}
@@ -392,13 +428,15 @@ svg{display:block;max-width:100%;height:auto}
 footer{margin-top:60px;border-top:2.5px solid var(--ink);padding:22px 0 10px;color:var(--ink-soft);font-size:14px}
 .skip{position:absolute;left:-9999px}
 .skip:focus{left:10px;top:10px;background:var(--white);padding:8px 12px;z-index:99;border:1.5px solid var(--ink)}
+
 </style>
 <script>
 (function(){try{
   var s=localStorage.getItem("nb-theme");
   var d=s?s:(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
   document.documentElement.setAttribute("data-theme",d);
-}catch(e){document.documentElement.setAttribute("data-theme","light");}})();
+  document.documentElement.setAttribute("data-width",localStorage.getItem("nb-width")||"standard");
+}catch(e){document.documentElement.setAttribute("data-theme","light");document.documentElement.setAttribute("data-width","standard");}})();
 </script>
 </head>
 <body>
@@ -412,13 +450,22 @@ footer{margin-top:60px;border-top:2.5px solid var(--ink);padding:22px 0 10px;col
   <div class="prog"><i id="prog"></i></div>
 </div>
 
-<button class="themetog" id="themetog" type="button" aria-pressed="false" title="Switch colour theme">
-  <svg viewBox="0 0 24 24" aria-hidden="true">
-    <g class="tt-sun"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.4v2.6M12 19v2.6M2.4 12h2.6M19 12h2.6M5.2 5.2l1.9 1.9M16.9 16.9l1.9 1.9M18.8 5.2l-1.9 1.9M7.1 16.9l-1.9 1.9"/></g>
-    <g class="tt-moon"><path d="M20.5 14.2A8.6 8.6 0 0 1 9.8 3.5a8.6 8.6 0 1 0 10.7 10.7z"/></g>
-  </svg>
-  <span class="skip" id="tt-sr">theme</span>
-</button>
+<div class="tools" role="group" aria-label="Page appearance">
+  <button class="tool widthtog" id="widthtog" type="button" aria-pressed="false" title="Switch between standard and wide layout">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <g class="wt-wide"><path d="M3 12h18"/><path d="M7 8l-4 4 4 4"/><path d="M17 8l4 4-4 4"/></g>
+      <g class="wt-std"><path d="M12 5v14"/><path d="M3 12h6"/><path d="M6 9l3 3-3 3"/><path d="M21 12h-6"/><path d="M18 9l-3 3 3 3"/></g>
+    </svg>
+    <span class="skip" id="wt-sr">layout width</span>
+  </button>
+  <button class="tool themetog" id="themetog" type="button" aria-pressed="false" title="Switch colour theme">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <g class="tt-sun"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.4v2.6M12 19v2.6M2.4 12h2.6M19 12h2.6M5.2 5.2l1.9 1.9M16.9 16.9l1.9 1.9M18.8 5.2l-1.9 1.9M7.1 16.9l-1.9 1.9"/></g>
+      <g class="tt-moon"><path d="M20.5 14.2A8.6 8.6 0 0 1 9.8 3.5a8.6 8.6 0 1 0 10.7 10.7z"/></g>
+    </svg>
+    <span class="skip" id="tt-sr">theme</span>
+  </button>
+</div>
 
 <div id="idxmenu" role="menu" aria-label="Subtopics"></div>
 
@@ -429,7 +476,7 @@ footer{margin-top:60px;border-top:2.5px solid var(--ink);padding:22px 0 10px;col
   <span class="stamp">The complete computer networking guide</span>
   <h1 class="title">Read the <em>bytes</em>.<br>Everything else is commentary.</h1>
   <p class="sub">Protocols are not vocabulary to be memorised. They are byte layouts with rules attached, and almost every rule exists because somebody hit a wall. This notebook keeps the layout on the left and the reason on the right.</p>
-  <p class="sub">Twenty-three labs are wired into the text. Where a thing is a state machine, you can step it. Where a thing is arithmetic, you can run it. The capture decoder in Part 10 is the one to come back to.</p>
+  <p class="sub">Thirty-three labs are wired into the text. Where a thing is a state machine, you can step it. Where a thing is arithmetic, you can run it. The capture decoder in Part 10 is the one to come back to.</p>
 </header>
 
 <!-- ================= PART 00 ================= -->
@@ -622,9 +669,9 @@ footer{margin-top:60px;border-top:2.5px solid var(--ink);padding:22px 0 10px;col
     <div class="lab-hd"><span class="lab-ttl" id="d-bdp-ttl">Lab 02 · bandwidth-delay product</span></div>
     <div class="lab-bd">
       <div class="ctrl">
-        <label class="lbl" for="bdp-bw">Mbps</label><input class="t" id="bdp-bw" type="number" value="100" step="any" style="width:6rem">
-        <label class="lbl" for="bdp-rtt"><abbr tabindex="0" title="Round-Trip Time">RTT</abbr> <span class="expand">(Round-Trip Time)</span> ms</label><input class="t" id="bdp-rtt" type="number" value="100" step="any" style="width:6rem">
-        <label class="lbl" for="bdp-win">window KB</label><input class="t" id="bdp-win" type="number" value="64" step="any" style="width:6rem">
+        <div class="fld"><label class="lbl" for="bdp-bw">Mbps</label><input class="t" id="bdp-bw" type="number" value="100" step="any" style="width:6rem"></div>
+        <div class="fld"><label class="lbl" for="bdp-rtt"><abbr tabindex="0" title="Round-Trip Time">RTT</abbr> <span class="expand">(Round-Trip Time)</span> ms</label><input class="t" id="bdp-rtt" type="number" value="100" step="any" style="width:6rem"></div>
+        <div class="fld"><label class="lbl" for="bdp-win">window KB</label><input class="t" id="bdp-win" type="number" value="64" step="any" style="width:6rem"></div>
       </div>
       <div class="out" id="bdp-out" aria-live="polite"></div>
     </div>
@@ -706,9 +753,9 @@ footer{margin-top:60px;border-top:2.5px solid var(--ink);padding:22px 0 10px;col
     <div class="lab-hd"><span class="lab-ttl" id="d-shannon-ttl">Lab 03 · Nyquist vs Shannon</span></div>
     <div class="lab-bd">
       <div class="ctrl">
-        <label class="lbl" for="sh-h">bandwidth Hz</label><input class="t" id="sh-h" type="number" value="3000" style="width:7rem">
-        <label class="lbl" for="sh-v">levels V</label><input class="t" id="sh-v" type="number" value="4" min="2" style="width:5rem">
-        <label class="lbl" for="sh-db"><abbr tabindex="0" title="Signal-to-Noise Ratio">SNR</abbr> <span class="expand">(Signal-to-Noise Ratio)</span> dB</label><input class="t" id="sh-db" type="number" value="30" style="width:5rem">
+        <div class="fld"><label class="lbl" for="sh-h">bandwidth Hz</label><input class="t" id="sh-h" type="number" value="3000" style="width:7rem"></div>
+        <div class="fld"><label class="lbl" for="sh-v">levels V</label><input class="t" id="sh-v" type="number" value="4" min="2" style="width:5rem"></div>
+        <div class="fld"><label class="lbl" for="sh-db"><abbr tabindex="0" title="Signal-to-Noise Ratio">SNR</abbr> <span class="expand">(Signal-to-Noise Ratio)</span> dB</label><input class="t" id="sh-db" type="number" value="30" style="width:5rem"></div>
       </div>
       <div class="out" id="sh-out" aria-live="polite"></div>
     </div>
@@ -721,7 +768,7 @@ footer{margin-top:60px;border-top:2.5px solid var(--ink);padding:22px 0 10px;col
     <div class="lab-hd"><span class="lab-ttl" id="d-line-ttl">Lab 04 · line coding waveforms</span>
       <span><button class="b on" aria-pressed="true" id="ln-nrz"><abbr tabindex="0" title="Non-Return to Zero">NRZ</abbr> <span class="expand">(Non-Return to Zero)</span></button><button class="b" id="ln-nrzi"><abbr tabindex="0" title="Non-Return to Zero Inverted">NRZI</abbr> <span class="expand">(Non-Return to Zero Inverted)</span></button><button class="b" id="ln-man">Manchester</button><button class="b" id="ln-ami"><abbr tabindex="0" title="Alternate Mark Inversion">AMI</abbr> <span class="expand">(Alternate Mark Inversion)</span></button></span></div>
     <div class="lab-bd">
-      <div class="ctrl"><label class="lbl" for="ln-bits">bits</label><input class="t" id="ln-bits" value="0101100011110000" style="width:16rem"></div>
+      <div class="ctrl"><div class="fld"><label class="lbl" for="ln-bits">bits</label><input class="t" id="ln-bits" value="0101100011110000" style="width:16rem"></div></div>
       <div id="ln-stage"></div><div class="out" id="ln-note" aria-live="polite" style="margin-top:8px"></div>
     </div>
   </div>
@@ -789,6 +836,137 @@ footer{margin-top:60px;border-top:2.5px solid var(--ink);padding:22px 0 10px;col
   </div></details>
 </section>
 
+<section class="topic" id="t-optical">
+  <h3><span class="sn">2.3</span> Optical transmission, in detail</h3>
+
+  <div class="callout"><span class="k">In one line</span>
+  <p>A fibre link is a light source you can switch quickly, a glass path that attenuates and smears the pulse, and a detector that has to decide one or zero before the smear touches its neighbour.</p></div>
+
+  <p>Section 2.2 introduced fibre as a guided medium. That is enough to place it in a taxonomy and not enough to reason about why a link fails at 80 km but works at 40, so the whole chain is worth walking once.</p>
+
+  <h4>The transmitter</h4>
+  <p>Two sources are in use. An <b>LED</b> is cheap, broad-spectrum and slow, which restricts it to short multimode runs. A <b>laser diode</b> is narrow-spectrum, fast and expensive, and everything long-haul uses one. The spectral width matters more than it first appears: a broad source contains many wavelengths, each travels at a slightly different speed in glass, and the pulse therefore spreads as it goes. That is <b>chromatic dispersion</b>, and it is why a narrow-linewidth laser buys distance rather than merely brightness.</p>
+  <p>Modulation is usually intensity: light on for a one, light off or dimmed for a zero. Direct modulation of the laser current is simple but chirps the wavelength as the current swings, which worsens dispersion; external modulation keeps the laser at constant power and gates the beam afterwards, which is what long spans use.</p>
+
+  <h4>What the fibre does to the signal</h4>
+  <div class="tw"><table>
+    <tr><th>Effect</th><th>Cause</th><th>Consequence</th></tr>
+    <tr><td>Attenuation</td><td>Absorption by the glass and Rayleigh scattering</td><td>Power falls exponentially with distance. Around 0.2 dB/km at 1550 nm, the flattest point of the curve, which is why long-haul lives there</td></tr>
+    <tr><td>Modal dispersion</td><td>Several light paths of different lengths in a wide core</td><td>Only in multimode. Caps useful distance at a few hundred metres</td></tr>
+    <tr><td>Chromatic dispersion</td><td>Different wavelengths travel at different speeds</td><td>Pulses broaden and eventually overlap. Compensated with dispersion-shifted fibre or a compensating module</td></tr>
+    <tr><td>Non-linearity</td><td>Glass behaves non-linearly at high optical power</td><td>Channels in a WDM system start mixing into each other, which puts a ceiling on how hard you can drive the fibre</td></tr>
+  </table></div>
+
+  <p>The three low-loss <b>windows</b> follow from the absorption curve: around 850 nm, 1310 nm where dispersion is near zero, and 1550 nm where attenuation is lowest. Long-haul chooses 1550 and pays for dispersion compensation, because attenuation costs amplifiers and amplifiers cost more than compensation.</p>
+
+  <h4>Amplification without leaving the optical domain</h4>
+  <p>A repeater that converts light to electricity, reshapes the bits and converts back is expensive, and it fixes the link to one bit rate and one format. The <b>erbium-doped fibre amplifier</b> avoids all of that. A length of fibre doped with erbium is pumped with a laser at 980 or 1480 nm; a signal passing through stimulates emission and comes out amplified, still as light, with no idea what it is carrying. It amplifies a whole band at once, so a single amplifier lifts every wavelength in a WDM system simultaneously. That property is the reason WDM became economic.</p>
+  <p>The cost is that an amplifier boosts noise along with signal, so <b>optical signal-to-noise ratio</b> degrades at every stage. A chain of amplifiers eventually needs full regeneration, which restores the three Rs: re-amplify, re-shape, re-time.</p>
+
+  <h4>The receiver, and how you know it is failing</h4>
+  <p>A photodiode converts light to current, an amplifier raises it, and a decision circuit samples once per bit and calls it one or zero. The <b>eye diagram</b> is how this is measured: overlay many bit periods on one another and the open area in the middle is the margin the decision circuit has. Attenuation closes the eye vertically because the levels move together; dispersion and jitter close it horizontally because the transitions smear across the sampling instant. Which way the eye is closing tells you which impairment dominates, and therefore whether you need an amplifier or dispersion compensation.</p>
+
+  <div class="callout amber"><span class="k">Why the power budget is done in decibels</span>
+  <p>Attenuation, splice losses, connector losses and amplifier gains all multiply. In decibels they add, so a link budget becomes arithmetic you can do on paper: launch power minus fibre loss minus splices minus connectors plus gains, compared against receiver sensitivity, with a few decibels of margin left for ageing and repairs. A 3 dB loss is half the power; 10 dB is a tenth.</p></div>
+  <div class="lab" role="group" aria-labelledby="d-obudget-ttl" id="d-obudget">
+    <div class="lab-hd"><span class="lab-ttl" id="d-obudget-ttl">Lab 05 · optical link budget</span>
+      <span><button class="b" id="ob-rst">reset</button></span></div>
+    <div class="lab-bd">
+      <div class="ctrl">
+        <div class="fld"><label class="lbl" for="ob-tx">launch dBm</label><input class="t" id="ob-tx" type="number" value="3" step="0.5" style="width:4.6rem"></div>
+        <div class="fld"><label class="lbl" for="ob-km">km</label><input class="t" id="ob-km" type="number" value="80" min="0" style="width:4.6rem"></div>
+        <div class="fld"><label class="lbl" for="ob-nm">window</label><select class="t" id="ob-nm"><option value="0.35">1310 nm (0.35 dB/km)</option><option value="0.2" selected>1550 nm (0.20 dB/km)</option><option value="2.5">850 nm (2.5 dB/km)</option></select></div>
+        <div class="fld"><label class="lbl" for="ob-sp">splices</label><input class="t" id="ob-sp" type="number" value="8" min="0" style="width:4rem"></div>
+        <div class="fld"><label class="lbl" for="ob-amp">EDFA dB</label><input class="t" id="ob-amp" type="number" value="0" min="0" style="width:4rem"></div>
+        <div class="fld"><label class="lbl" for="ob-rx">rx sens dBm</label><input class="t" id="ob-rx" type="number" value="-28" step="1" style="width:4.6rem"></div>
+      </div>
+      <div id="ob-stage"></div>
+      <div class="out" id="ob-out" aria-live="polite" style="margin-top:10px"></div>
+    </div>
+  </div>
+
+
+  
+
+
+  <details class="drill"><summary>check</summary><div class="body">
+    <div class="qa"><p class="q">Why does long-haul use 1550 nm rather than 1310 nm, where dispersion is near zero?</p>
+    <p class="a">Attenuation is lowest at 1550, and erbium amplifiers work there. Dispersion can be compensated; attenuation can only be answered with more amplifiers, which cost more.</p></div>
+    <div class="qa"><p class="q">The eye is closing horizontally rather than vertically. What is wrong?</p>
+    <p class="a">Dispersion or jitter, not loss. The levels are still separated but the transitions have smeared into the sampling instant, so more optical power will not help.</p></div>
+    <div class="qa"><p class="q">Why did the erbium amplifier make WDM economic?</p>
+    <p class="a">It amplifies a whole band optically, so one device lifts every wavelength at once. Electrical regeneration would need one regenerator per channel.</p></div>
+  </div></details>
+
+  <p class="src"><b>Further:</b> Tanenbaum ch. 2.2 for the fibre physics and the transmission windows.</p>
+</section>
+
+<section class="topic" id="t-wdm">
+  <h3><span class="sn">2.4</span> WDM and optical switching</h3>
+
+  <div class="callout"><span class="k">In one line</span>
+  <p>Send several colours down one strand at once, and where the colours need to go different ways, switch them as light rather than converting each one back to electricity.</p></div>
+
+  <p>Wavelength division multiplexing is frequency division multiplexing performed at about 200 THz. Each channel is a wavelength, a passive prism-like device combines them into one fibre, and another separates them at the far end. Nothing about the channels needs to agree: one may be 10 Gbit/s Ethernet and its neighbour something else entirely, because the fibre carries light and not bits.</p>
+
+  <div class="tw"><table>
+    <tr><th></th><th>CWDM</th><th>DWDM</th></tr>
+    <tr><td>Channel spacing</td><td>20 nm</td><td>0.8 nm or 0.4 nm, defined as 100 or 50 GHz</td></tr>
+    <tr><td>Channels</td><td>Up to about 18</td><td>40, 80, 96 and beyond</td></tr>
+    <tr><td>Laser</td><td>Uncooled, loose tolerance, cheap</td><td>Temperature-stabilised, tightly specified</td></tr>
+    <tr><td>Amplifiable</td><td>Mostly not; the channels fall outside the erbium band</td><td>Yes, which is the point</td></tr>
+    <tr><td>Where</td><td>Metro, enterprise</td><td>Long-haul, submarine, backbone</td></tr>
+  </table></div>
+  <div class="lab" role="group" aria-labelledby="d-wdm-ttl" id="d-wdm">
+    <div class="lab-hd"><span class="lab-ttl" id="d-wdm-ttl">Lab 06 · WDM channel plan</span>
+      <span><button class="b" id="wd-cw">CWDM</button><button class="b on" id="wd-dw">DWDM 100 GHz</button><button class="b" id="wd-dw50">DWDM 50 GHz</button></span></div>
+    <div class="lab-bd">
+      <div class="ctrl">
+        <div class="fld"><label class="lbl" for="wd-n">channels</label><input class="t" id="wd-n" type="number" value="8" min="1" max="40" style="width:4.4rem"></div>
+        <div class="fld"><label class="lbl" for="wd-rate">Gbit/s each</label><input class="t" id="wd-rate" type="number" value="10" min="1" max="400" style="width:4.8rem"></div>
+      </div>
+      <div id="wd-stage"></div>
+      <div class="out" id="wd-out" aria-live="polite" style="margin-top:10px"></div>
+    </div>
+  </div>
+
+
+  
+
+
+  <h4>Switching light</h4>
+  <p>Once a fibre carries eighty wavelengths and they are destined for different cities, something has to sort them. Doing it electrically means eighty receivers, an electrical switch fabric and eighty transmitters at every junction, which is enormously expensive and locks the equipment to the bit rate and format of the day.</p>
+  <p>An <b>optical cross-connect</b> avoids the conversion. It demultiplexes the incoming fibres into individual wavelengths, switches those wavelengths between output ports, and multiplexes them back. The switching element may be a micro-mirror array, a liquid crystal, or a wavelength-selective switch. Because the signal is never interpreted, the device is <b>transparent</b>: upgrade the endpoints from 10 to 100 Gbit/s and the cross-connect neither knows nor cares.</p>
+  <p>A <b>ROADM</b> is the common practical form: a reconfigurable optical add-drop multiplexer passes most wavelengths straight through while dropping a few to the local site and adding a few from it, all under software control. That last part matters operationally: adding a new circuit becomes a configuration change rather than an engineer with a patch cable.</p>
+
+  <div class="callout amber"><span class="k">The constraint that shapes optical networks</span>
+  <p>Without wavelength conversion, a lightpath must use <b>the same wavelength on every hop</b> from end to end. That is the wavelength continuity constraint, and it turns circuit setup into a graph colouring problem: you are not merely finding a route, you are finding a route on which one colour is free the whole way. Converters relax it at cost. This is why an optical network can refuse a connection while every link on the path still has spare capacity.</p></div>
+  <div class="lab" role="group" aria-labelledby="d-oxc-ttl" id="d-oxc">
+    <div class="lab-hd"><span class="lab-ttl" id="d-oxc-ttl">Lab 07 · wavelength continuity</span>
+      <span><button class="b" id="ox-route">route A&rarr;D ▸</button><button class="b" id="ox-conv">converter at C: off</button><button class="b" id="ox-rst">new load</button></span></div>
+    <div class="lab-bd">
+      <div id="ox-stage"></div>
+      <div class="out" id="ox-out" aria-live="polite" style="margin-top:10px"></div>
+    </div>
+  </div>
+
+
+  
+
+
+  <details class="drill"><summary>check</summary><div class="body">
+    <div class="qa"><p class="q">Why is DWDM amplifiable and CWDM largely not?</p>
+    <p class="a">DWDM channels sit inside the erbium amplifier's gain band around 1550 nm. CWDM spreads across a much wider range, most of which an EDFA does not amplify.</p></div>
+    <div class="qa"><p class="q">Every link on the path has free capacity, yet the lightpath is refused. Why?</p>
+    <p class="a">Wavelength continuity. Free capacity exists but not on a single common wavelength across every hop, and there is no converter available.</p></div>
+    <div class="qa"><p class="q">What does transparency buy an operator?</p>
+    <p class="a">The cross-connect never interprets the signal, so endpoint upgrades in rate or format need no change in the middle of the network.</p></div>
+  </div></details>
+
+  <p class="src"><b>Further:</b> Tanenbaum ch. 2.5 on wavelength division multiplexing and optical switching.</p>
+</section>
+
+
 </div></div>
 </div>
 
@@ -813,10 +991,9 @@ footer{margin-top:60px;border-top:2.5px solid var(--ink);padding:22px 0 10px;col
   <p>Bit stuffing is worth doing by hand once. <abbr tabindex="0" title="High-Level Data Link Control">HDLC</abbr> <span class="expand">(High-Level Data Link Control)</span> and <abbr tabindex="0" title="Point-to-Point Protocol">PPP</abbr> <span class="expand">(Point-to-Point Protocol)</span> use the flag <code>01111110</code>. After five consecutive 1s in the payload the sender inserts a 0; the receiver removes any 0 that follows five 1s. The flag can then never appear inside data.</p>
 
   <div class="lab" role="group" aria-labelledby="d-stuff-ttl" id="d-stuff">
-    <div class="lab-hd"><span class="lab-ttl" id="d-stuff-ttl">Lab 05 · bit stuffing</span></div>
+    <div class="lab-hd"><span class="lab-ttl" id="d-stuff-ttl">Lab 08 · bit stuffing</span></div>
     <div class="lab-bd">
-      <div class="ctrl"><label class="lbl" for="st-in">payload bits</label>
-        <input class="t" id="st-in" value="011011111111111011111010" style="flex:1;min-width:14rem"></div>
+      <div class="ctrl"><div class="fld"><label class="lbl" for="st-in">payload bits</label><input class="t" id="st-in" value="011011111111111011111010" style="flex:1;min-width:14rem"></div></div>
       <div class="out" id="st-out" aria-live="polite"></div>
     </div>
   </div>
@@ -833,10 +1010,9 @@ footer{margin-top:60px;border-top:2.5px solid var(--ink);padding:22px 0 10px;col
   <p>Used by <abbr tabindex="0" title="Internet Protocol">IP</abbr> <span class="expand">(Internet Protocol)</span>, <abbr tabindex="0" title="User Datagram Protocol">UDP</abbr> <span class="expand">(User Datagram Protocol)</span> and <abbr tabindex="0" title="Transmission Control Protocol">TCP</abbr> <span class="expand">(Transmission Control Protocol)</span>, and specified in <abbr tabindex="0" title="Request for Comments">RFC</abbr> <span class="expand">(Request for Comments)</span> 1071. Treat the data as 16-bit words, sum them in one's complement arithmetic (carries wrap around and get added back in), then transmit the complement of the sum. The receiver sums everything including the checksum field and expects all ones. Cheap in software, and weak: it misses reordered words and certain paired errors.</p>
 
   <div class="lab" role="group" aria-labelledby="d-cksum-ttl" id="d-cksum">
-    <div class="lab-hd"><span class="lab-ttl" id="d-cksum-ttl">Lab 06 · Internet checksum, step by step</span></div>
+    <div class="lab-hd"><span class="lab-ttl" id="d-cksum-ttl">Lab 09 · Internet checksum, step by step</span></div>
     <div class="lab-bd">
-      <div class="ctrl"><label class="lbl" for="ck-in">hex words</label>
-        <input class="t" id="ck-in" value="4500 003c 1c46 4000 4006 0000 ac10 0a63 ac10 0a0c" style="flex:1;min-width:18rem"></div>
+      <div class="ctrl"><div class="fld"><label class="lbl" for="ck-in">hex words</label><input class="t" id="ck-in" value="4500 003c 1c46 4000 4006 0000 ac10 0a63 ac10 0a0c" style="flex:1;min-width:18rem"></div></div>
       <div class="out" id="ck-out" aria-live="polite"></div>
     </div>
   </div>
@@ -847,12 +1023,12 @@ footer{margin-top:60px;border-top:2.5px solid var(--ink);padding:22px 0 10px;col
   <p>The procedure: append <i>r</i> zeros to the message, divide by the generator using <abbr tabindex="0" title="Exclusive OR">XOR</abbr>, and the remainder becomes the frame check sequence. The receiver divides the whole received frame by the same generator and expects zero.</p>
 
   <div class="lab" role="group" aria-labelledby="d-crc-ttl" id="d-crc">
-    <div class="lab-hd"><span class="lab-ttl" id="d-crc-ttl">Lab 07 · <abbr tabindex="0" title="Cyclic Redundancy Check">CRC</abbr> long division</span>
+    <div class="lab-hd"><span class="lab-ttl" id="d-crc-ttl">Lab 10 · <abbr tabindex="0" title="Cyclic Redundancy Check">CRC</abbr> long division</span>
       <span><button class="b" id="crc-step">step ▸</button><button class="b" id="crc-all">run all</button><button class="b" id="crc-rst">reset</button><button class="b" id="crc-flip">flip a bit &amp; check</button></span></div>
     <div class="lab-bd">
       <div class="ctrl">
-        <label class="lbl" for="crc-msg">message</label><input class="t" id="crc-msg" value="1101011011" style="width:13rem">
-        <label class="lbl" for="crc-gen">generator</label><input class="t" id="crc-gen" value="10011" style="width:8rem">
+        <div class="fld"><label class="lbl" for="crc-msg">message</label><input class="t" id="crc-msg" value="1101011011" style="width:13rem"></div>
+        <div class="fld"><label class="lbl" for="crc-gen">generator</label><input class="t" id="crc-gen" value="10011" style="width:8rem"></div>
       </div>
       <div class="out" id="crc-out" aria-live="polite"></div>
     </div>
@@ -865,10 +1041,10 @@ footer{margin-top:60px;border-top:2.5px solid var(--ink);padding:22px 0 10px;col
   <p>The Hamming distance between two codewords is the number of positions that differ. If the minimum distance across the code is <i>d</i>, you can detect <i>d−1</i> errors and correct ⌊(<i>d−1</i>)/2⌋. Detection only needs to know a word is invalid. Correction needs to know which valid word it is nearest, which is why it costs more distance.</p>
 
   <div class="lab" role="group" aria-labelledby="d-ham-ttl" id="d-ham">
-    <div class="lab-hd"><span class="lab-ttl" id="d-ham-ttl">Lab 08 · Hamming(7,4) encode and repair</span>
+    <div class="lab-hd"><span class="lab-ttl" id="d-ham-ttl">Lab 11 · Hamming(7,4) encode and repair</span>
       <span><button class="b" id="hm-corrupt">corrupt a random bit</button><button class="b" id="hm-rst">reset</button></span></div>
     <div class="lab-bd">
-      <div class="ctrl"><label class="lbl" for="hm-in">4 data bits</label><input class="t" id="hm-in" value="1011" maxlength="4" style="width:6rem"></div>
+      <div class="ctrl"><div class="fld"><label class="lbl" for="hm-in">4 data bits</label><input class="t" id="hm-in" value="1011" maxlength="4" style="width:6rem"></div></div>
       <div class="out" id="hm-out" aria-live="polite"></div>
     </div>
   </div>
@@ -910,13 +1086,13 @@ footer{margin-top:60px;border-top:2.5px solid var(--ink);padding:22px 0 10px;col
   <p>With numbers mod 2<sup>k</sup> and a window over half that space, the receiver cannot distinguish a retransmission of an old frame from a new frame carrying the same number, because both land inside its acceptance window. Capping at 2<sup>k−1</sup> guarantees old and new never overlap. The reasoning, not the formula, is what gets tested.</p></div>
 
   <div class="lab" role="group" aria-labelledby="d-arq-ttl" id="d-arq">
-    <div class="lab-hd"><span class="lab-ttl" id="d-arq-ttl">Lab 09 · Go-Back-N vs Selective Repeat</span>
+    <div class="lab-hd"><span class="lab-ttl" id="d-arq-ttl">Lab 12 · Go-Back-N vs Selective Repeat</span>
       <span><button class="b on" aria-pressed="true" id="arq-gbn"><abbr tabindex="0" title="Go-Back-N">GBN</abbr> <span class="expand">(Go-Back-N)</span></button><button class="b" id="arq-sr"><abbr tabindex="0" title="Selective Repeat">SR</abbr> <span class="expand">(Selective Repeat)</span></button></span></div>
     <div class="lab-bd">
       <div class="ctrl">
         <button class="b" id="arq-step">step ▸</button><button class="b" id="arq-play">play</button><button class="b" id="arq-reset">reset</button>
-        <label class="lbl" for="arq-win">window</label><input class="t" id="arq-win" type="number" value="4" min="1" max="7" style="width:4rem">
-        <label class="lbl" for="arq-loss">lose frame</label><input class="t" id="arq-loss" type="number" value="2" min="0" max="9" style="width:4rem">
+        <div class="fld"><label class="lbl" for="arq-win">window</label><input class="t" id="arq-win" type="number" value="4" min="1" max="7" style="width:4rem"></div>
+        <div class="fld"><label class="lbl" for="arq-loss">lose frame</label><input class="t" id="arq-loss" type="number" value="2" min="0" max="9" style="width:4rem"></div>
       </div>
       <div id="arq-stage"></div><div class="out" id="arq-log" aria-live="polite" style="margin-top:8px"></div>
     </div>
@@ -977,7 +1153,7 @@ footer{margin-top:60px;border-top:2.5px solid var(--ink);padding:22px 0 10px;col
   <p>That is the whole of switching. Aging timers, port security and spanning tree are protection wrapped round those three lines.</p>
 
   <div class="lab" role="group" aria-labelledby="d-switch-ttl" id="d-switch">
-    <div class="lab-hd"><span class="lab-ttl" id="d-switch-ttl">Lab 10 · <abbr tabindex="0" title="Media Access Control">MAC</abbr> learning</span>
+    <div class="lab-hd"><span class="lab-ttl" id="d-switch-ttl">Lab 13 · <abbr tabindex="0" title="Media Access Control">MAC</abbr> learning</span>
       <span><button class="b" id="sw-step">next frame ▸</button><button class="b" id="sw-reset">reset</button></span></div>
     <div class="lab-bd"><div id="sw-stage"></div><div class="out" id="sw-log" aria-live="polite" style="margin-top:8px"></div></div>
   </div>
@@ -1068,12 +1244,12 @@ hosts           .1 through .254            2^8 − 2 = 254</code></pre>
   <p>The fast tool is the <b>block size</b>: 256 minus the interesting octet of the mask. For /27 the mask is 255.255.255.224, block size 32, so every boundary is a multiple of 32. Drill it until it is instant, because both the exam and the interview ask it against a clock.</p>
 
   <div class="lab" role="group" aria-labelledby="d-subnet-ttl" id="d-subnet">
-    <div class="lab-hd"><span class="lab-ttl" id="d-subnet-ttl">Lab 11 · subnet calculator + drill</span>
+    <div class="lab-hd"><span class="lab-ttl" id="d-subnet-ttl">Lab 14 · subnet calculator + drill</span>
       <span><button class="b" id="sub-drill">new question</button></span></div>
     <div class="lab-bd">
       <div class="ctrl">
-        <label class="lbl" for="sub-ip">address</label><input class="t" id="sub-ip" value="192.168.10.37" style="width:11rem">
-        <label class="lbl" for="sub-cidr">/</label><input class="t" id="sub-cidr" type="number" value="27" min="0" max="32" style="width:4.5rem">
+        <div class="fld"><label class="lbl" for="sub-ip">address</label><input class="t" id="sub-ip" value="192.168.10.37" style="width:11rem"></div>
+        <div class="fld"><label class="lbl" for="sub-cidr">/</label><input class="t" id="sub-cidr" type="number" value="27" min="0" max="32" style="width:4.5rem"></div>
       </div>
       <div class="out" id="sub-out" aria-live="polite"></div>
       <div id="sub-quiz" style="margin-top:10px"></div>
@@ -1116,7 +1292,7 @@ hosts           .1 through .254            2^8 − 2 = 254</code></pre>
   <p>Every router decrements it and discards at zero, returning <abbr tabindex="0" title="Internet Control Message Protocol">ICMP</abbr> Time Exceeded. It is a hop count despite the name. It exists so that a loop during convergence cannot circulate a packet forever. It is also the lever traceroute pulls.</p>
 
   <div class="lab" role="group" aria-labelledby="d-trace-ttl" id="d-trace">
-    <div class="lab-hd"><span class="lab-ttl" id="d-trace-ttl">Lab 12 · traceroute by <abbr tabindex="0" title="Time To Live">TTL</abbr></span>
+    <div class="lab-hd"><span class="lab-ttl" id="d-trace-ttl">Lab 15 · traceroute by <abbr tabindex="0" title="Time To Live">TTL</abbr></span>
       <span><button class="b" id="tr-step">send probe ▸</button><button class="b" id="tr-rst">reset</button></span></div>
     <div class="lab-bd"><div class="out" id="tr-out" aria-live="polite"></div></div>
   </div>
@@ -1126,12 +1302,12 @@ hosts           .1 through .254            2^8 − 2 = 254</code></pre>
   <p>Reassembly happens only at the destination, never at an intermediate router, because fragments may take different paths. Which is exactly why fragmentation is discouraged: lose one fragment and the whole original datagram must be resent, fragments defeat stateless firewall inspection, and reassembly costs the destination memory it did not ask for. Modern practice sets <b><abbr tabindex="0" title="Don&#x27;t Fragment">DF</abbr> <span class="expand">(Don&#x27;t Fragment)</span></b> and discovers the path <abbr tabindex="0" title="Maximum Transmission Unit">MTU</abbr> <span class="expand">(Maximum Transmission Unit)</span>. IPv6 removes router fragmentation entirely.</p>
 
   <div class="lab" role="group" aria-labelledby="d-frag-ttl" id="d-frag">
-    <div class="lab-hd"><span class="lab-ttl" id="d-frag-ttl">Lab 13 · fragmentation calculator</span></div>
+    <div class="lab-hd"><span class="lab-ttl" id="d-frag-ttl">Lab 16 · fragmentation calculator</span></div>
     <div class="lab-bd">
       <div class="ctrl">
-        <label class="lbl" for="fr-size">datagram bytes</label><input class="t" id="fr-size" type="number" value="4000" style="width:7rem">
-        <label class="lbl" for="fr-mtu"><abbr tabindex="0" title="Maximum Transmission Unit">MTU</abbr></label><input class="t" id="fr-mtu" type="number" value="1500" style="width:6rem">
-        <label class="lbl" for="fr-ihl">header</label><input class="t" id="fr-ihl" type="number" value="20" style="width:5rem">
+        <div class="fld"><label class="lbl" for="fr-size">datagram bytes</label><input class="t" id="fr-size" type="number" value="4000" style="width:7rem"></div>
+        <div class="fld"><label class="lbl" for="fr-mtu"><abbr tabindex="0" title="Maximum Transmission Unit">MTU</abbr></label><input class="t" id="fr-mtu" type="number" value="1500" style="width:6rem"></div>
+        <div class="fld"><label class="lbl" for="fr-ihl">header</label><input class="t" id="fr-ihl" type="number" value="20" style="width:5rem"></div>
       </div>
       <div class="out" id="fr-out" aria-live="polite"></div>
     </div>
@@ -1177,7 +1353,7 @@ hosts           .1 through .254            2^8 − 2 = 254</code></pre>
   <h4><abbr tabindex="0" title="Network Address Translation">NAT</abbr> <span class="expand">(Network Address Translation)</span></h4>
   <p>Usually <abbr tabindex="0" title="Network Address and Port Translation">NAPT</abbr> <span class="expand">(Network Address and Port Translation)</span>. The router rewrites source address and source port on the way out, records the mapping, and reverses it on the way back.</p>
   <div class="lab" role="group" aria-labelledby="d-nat-ttl" id="d-nat">
-    <div class="lab-hd"><span class="lab-ttl" id="d-nat-ttl">Lab 14 · <abbr tabindex="0" title="Network Address Translation">NAT</abbr> translation table</span>
+    <div class="lab-hd"><span class="lab-ttl" id="d-nat-ttl">Lab 17 · <abbr tabindex="0" title="Network Address Translation">NAT</abbr> translation table</span>
       <span><button class="b" id="nat-step">next flow ▸</button><button class="b" id="nat-rst">reset</button></span></div>
     <div class="lab-bd"><div id="nat-stage"></div><div class="out" id="nat-log" aria-live="polite" style="margin-top:8px"></div></div>
   </div>
@@ -1204,9 +1380,9 @@ hosts           .1 through .254            2^8 − 2 = 254</code></pre>
   <p>Several entries may match a destination. The most specific wins, because a longer prefix is a more precise claim about where that address lives. The default route matches everything and therefore always loses, which is exactly the behaviour "everything else" should have.</p>
 
   <div class="lab" role="group" aria-labelledby="d-lpm-ttl" id="d-lpm">
-    <div class="lab-hd"><span class="lab-ttl" id="d-lpm-ttl">Lab 15 · longest prefix match</span></div>
+    <div class="lab-hd"><span class="lab-ttl" id="d-lpm-ttl">Lab 18 · longest prefix match</span></div>
     <div class="lab-bd">
-      <div class="ctrl"><label class="lbl" for="lpm-ip">destination</label><input class="t" id="lpm-ip" value="10.1.5.9" style="width:10rem"></div>
+      <div class="ctrl"><div class="fld"><label class="lbl" for="lpm-ip">destination</label><input class="t" id="lpm-ip" value="10.1.5.9" style="width:10rem"></div></div>
       <div class="out" id="lpm-out" aria-live="polite"></div>
     </div>
   </div>
@@ -1406,6 +1582,102 @@ MAC = 01:00:5e:7f:00:01</code></pre>
   <div class="callout amber"><span class="k">Markings do not survive the Internet</span>
   <p>A DSCP value is a request to whoever reads it next. At the edge of another operator's network it is usually rewritten to zero, because otherwise every customer would mark everything EF. Marking is therefore trustworthy inside one administrative domain and meaningless across the public Internet. Trust boundaries are where you re-mark, and that is a design decision, not a default.</p></div>
 
+  
+  <h4>IntServ, and what a reservation actually involves</h4>
+  <p>Integrated Services takes the position that if an application needs a guarantee, it must ask for one and the network must agree in advance. The request is carried by <b>RSVP</b>, and the exchange runs in an order that surprises people the first time they see it: the sender advertises, and the <em>receiver</em> reserves.</p>
+
+  <ol>
+    <li>The sender emits a <b>PATH</b> message toward the receiver, carrying a <i>TSpec</i> describing the traffic it intends to generate, typically as a token bucket: a rate and a burst size. Each router it crosses records the previous hop and forwards it.</li>
+    <li>The receiver replies with a <b>RESV</b> message, which follows the recorded path back hop by hop, carrying an <i>RSpec</i>: the service quality actually wanted.</li>
+    <li>At each hop, admission control decides whether the remaining capacity can honour it. If yes, the router installs classifier and scheduler state for that flow and passes the RESV upstream. If no, the reservation fails and an error returns to the receiver.</li>
+  </ol>
+
+  <div class="callout blue"><span class="k">Why the receiver reserves</span>
+  <p>Because only the receiver knows what it can use. In a multicast video session one participant may be on a fast link and want the full-rate stream while another is on a slow link and wants a reduced one. A sender-driven reservation would have to guess or reserve for the worst case; a receiver-driven one lets each branch of the tree reserve what suits it, and identical reservations merge as they travel toward the source instead of duplicating.</p></div>
+
+  <p>RSVP state is <b>soft</b>: it expires unless PATH and RESV messages are periodically refreshed. That sounds wasteful and is deliberate. A router that reboots recovers automatically at the next refresh, and a reservation whose endpoint vanishes cleans itself up without anyone sending a teardown. The protocol chose periodic refresh over reliable signalling because the failure mode of the former is a delay and the failure mode of the latter is state that never goes away.</p>
+
+  <div class="tw"><table>
+    <tr><th>Service class</th><th>Promises</th><th>Suits</th></tr>
+    <tr><td>Guaranteed Service</td><td>A mathematically bounded worst-case queueing delay and no loss for conforming traffic</td><td>Playback with a hard deadline</td></tr>
+    <tr><td>Controlled Load</td><td>No numeric bound; behaves as though the network were unloaded</td><td>Adaptive applications that degrade gracefully</td></tr>
+    <tr><td>Best Effort</td><td>Nothing</td><td>Everything else</td></tr>
+  </table></div>
+  <div class="lab" role="group" aria-labelledby="d-rsvp-ttl" id="d-rsvp">
+    <div class="lab-hd"><span class="lab-ttl" id="d-rsvp-ttl">Lab 19 · RSVP reservation and admission</span>
+      <span><button class="b" id="rv-step">step ▸</button><button class="b" id="rv-rst">reset</button></span></div>
+    <div class="lab-bd">
+      <div class="ctrl">
+        <div class="fld"><label class="lbl" for="rv-ask">request Mbit/s</label><input class="t" id="rv-ask" type="number" value="6" min="1" max="40" style="width:4.6rem"></div>
+        <div class="fld"><label class="lbl" for="rv-cls">service</label><select class="t" id="rv-cls"><option value="gs">Guaranteed</option><option value="cl">Controlled load</option></select></div>
+      </div>
+      <div id="rv-stage"></div>
+      <div class="out" id="rv-out" aria-live="polite" style="margin-top:10px"></div>
+    </div>
+  </div>
+
+
+  
+
+
+  <p>The reason IntServ is not deployed across the Internet is arithmetic rather than doctrine. A backbone router carrying millions of concurrent flows would need classifier and scheduler state for each, refreshed continuously, and the state is per-flow at <em>every</em> hop. It works well inside a bounded domain where the flow count is known, which is where it survives.</p>
+  <div class="lab" role="group" aria-labelledby="d-phb-ttl" id="d-phb">
+    <div class="lab-hd"><span class="lab-ttl" id="d-phb-ttl">Lab 20 · per-hop behaviour under load</span>
+      <span><button class="b" id="ph-step">tick ▸</button><button class="b" id="ph-run">run</button><button class="b" id="ph-rst">reset</button></span></div>
+    <div class="lab-bd">
+      <div class="ctrl">
+        <div class="fld"><label class="lbl" for="ph-ef">EF offered</label><input class="t" id="ph-ef" type="number" value="2" min="0" max="12" style="width:4rem"></div>
+        <div class="fld"><label class="lbl" for="ph-af">AF offered</label><input class="t" id="ph-af" type="number" value="5" min="0" max="12" style="width:4rem"></div>
+        <div class="fld"><label class="lbl" for="ph-be">BE offered</label><input class="t" id="ph-be" type="number" value="6" min="0" max="12" style="width:4rem"></div>
+        <div class="fld"><label class="lbl" for="ph-cap">link</label><input class="t" id="ph-cap" type="number" value="8" min="1" max="20" style="width:4rem"></div>
+      </div>
+      <div id="ph-stage"></div>
+      <div class="out" id="ph-out" aria-live="polite" style="margin-top:10px"></div>
+    </div>
+  </div>
+
+
+  
+
+
+  <h4>DiffServ in operation: conditioning at the edge</h4>
+  <p>DiffServ moves all the complexity to the boundary. Inside the domain a router does one cheap thing: read the DSCP, apply the per-hop behaviour for that class, forward. All the judgement happens at the ingress, in a chain of four elements.</p>
+
+  <div class="tw"><table>
+    <tr><th>Element</th><th>Does</th></tr>
+    <tr><td>Classifier</td><td>Selects packets by DSCP alone (behaviour aggregate) or by the full five-tuple (multi-field), and assigns them to a class.</td></tr>
+    <tr><td>Meter</td><td>Measures the class against its profile, usually a token bucket, and labels each packet in-profile or out-of-profile.</td></tr>
+    <tr><td>Marker</td><td>Writes the DSCP. Out-of-profile packets may be re-marked to a higher drop precedence rather than dropped outright.</td></tr>
+    <tr><td>Shaper / dropper</td><td>Delays out-of-profile traffic to bring it back into contract, or discards it.</td></tr>
+  </table></div>
+
+  <p>The contract this enforces is the <b>SLA</b>, and the technical part of it is the <b>traffic conditioning agreement</b>: which classes exist, what rate and burst each is allowed, and what happens to the excess. Three colour marking is the common refinement — conforming traffic is green, traffic over the committed rate but under a peak rate is yellow, and anything beyond is red. Under congestion a router drops red first and green last, so a customer who exceeds their contract degrades before a customer who does not.</p>
+  <div class="lab" role="group" aria-labelledby="d-tcm-ttl" id="d-tcm">
+    <div class="lab-hd"><span class="lab-ttl" id="d-tcm-ttl">Lab 21 · three-colour marking</span>
+      <span><button class="b" id="tc-step">packet ▸</button><button class="b" id="tc-run">run</button><button class="b" id="tc-rst">reset</button></span></div>
+    <div class="lab-bd">
+      <div class="ctrl">
+        <div class="fld"><label class="lbl" for="tc-cir">CIR</label><input class="t" id="tc-cir" type="number" value="4" min="0" max="30" style="width:4rem"></div>
+        <div class="fld"><label class="lbl" for="tc-cbs">CBS</label><input class="t" id="tc-cbs" type="number" value="8" min="1" max="60" style="width:4rem"></div>
+        <div class="fld"><label class="lbl" for="tc-ebs">EBS</label><input class="t" id="tc-ebs" type="number" value="8" min="1" max="60" style="width:4rem"></div>
+        <div class="fld"><label class="lbl" for="tc-arr">arrival</label><input class="t" id="tc-arr" type="number" value="6" min="0" max="30" style="width:4rem"></div>
+        <div class="fld"><label class="lbl" for="tc-act">red action</label><select class="t" id="tc-act"><option value="drop">drop</option><option value="remark">re-mark only</option></select></div>
+      </div>
+      <div id="tc-stage"></div>
+      <div class="out" id="tc-out" aria-live="polite" style="margin-top:10px"></div>
+    </div>
+  </div>
+
+
+  
+
+
+  <div class="callout amber"><span class="k">The asymmetry that matters commercially</span>
+  <p>An SLA is enforced by the provider at ingress, on traffic entering their network. Nobody enforces anything on traffic arriving <em>from</em> the wider Internet, and DSCP markings are cleared at most domain boundaries. So a service level agreement is meaningful within one provider's network and between providers who have agreed terms, and means nothing end to end across the public Internet. Sold as though it did, it is the single most common piece of QoS mis-selling.</p></div>
+
+  
+
+
   <h4>Queueing disciplines</h4>
   <div class="tw"><table>
     <tr><th>Discipline</th><th>Rule</th><th>Failure mode</th></tr>
@@ -1433,15 +1705,15 @@ MAC = 01:00:5e:7f:00:01</code></pre>
   <p>A <b>leaky</b> bucket is the stricter cousin: output is a constant drip regardless of arrivals, so bursts are removed entirely rather than permitted up to a limit. Token bucket allows burstiness, leaky bucket eliminates it.</p>
 
   <div class="lab" role="group" aria-labelledby="d-tbf-ttl" id="d-tbf">
-    <div class="lab-hd"><span class="lab-ttl" id="d-tbf-ttl">Lab 23 · token bucket</span>
-      <span><button class="b" id="tb-step">tick ▸</button><button class="b" id="tb-run">run</button><button class="b" id="tb-burst">send burst</button><button class="b" id="tb-rst">reset</button></span></div>
+    <div class="lab-hd"><span class="lab-ttl" id="d-tbf-ttl">Lab 22 · token bucket</span>
+      <span><button class="b" id="tb-step">tick ▸</button><button class="b" id="tb-run">run</button><button class="b" id="tb-burst">burst now</button><button class="b" id="tb-rst">reset</button></span></div>
     <div class="lab-bd">
       <div class="ctrl">
-        <label class="lbl" for="tb-r">rate r (tokens/tick)</label><input class="t" id="tb-r" type="number" value="2" min="0" max="20" style="width:4.5rem">
-        <label class="lbl" for="tb-b">depth b</label><input class="t" id="tb-b" type="number" value="10" min="1" max="60" style="width:4.5rem">
-        <label class="lbl" for="tb-a">arrivals/tick</label><input class="t" id="tb-a" type="number" value="3" min="0" max="30" style="width:4.5rem">
-        <label class="lbl" for="tb-m">mode</label>
-        <select class="t" id="tb-m"><option value="police">policing (drop excess)</option><option value="shape">shaping (queue excess)</option></select>
+        <div class="fld"><label class="lbl" for="tb-r">rate r (tokens/tick)</label><input class="t" id="tb-r" type="number" value="2" min="0" max="20" style="width:4.5rem"></div>
+        <div class="fld"><label class="lbl" for="tb-b">depth b</label><input class="t" id="tb-b" type="number" value="10" min="1" max="60" style="width:4.5rem"></div>
+        <div class="fld"><label class="lbl" for="tb-a">arrivals/tick</label><input class="t" id="tb-a" type="number" value="3" min="0" max="30" style="width:4.5rem"></div>
+        <div class="fld"><label class="lbl" for="tb-m">mode</label><select class="t" id="tb-m"><option value="police">policing (drop excess)</option><option value="shape">shaping (queue excess)</option></select></div>
+        <div class="fld"><label class="lbl" for="tb-p">traffic</label><select class="t" id="tb-p"><option value="steady">steady</option><option value="bursty" selected>bursty: idle then burst</option><option value="silent">silent (watch it refill)</option></select></div>
       </div>
       <div id="tb-stage"></div>
       <div class="out" id="tb-out" aria-live="polite" style="margin-top:9px"></div>
@@ -1494,6 +1766,15 @@ MAC = 01:00:5e:7f:00:01</code></pre>
     <div class="qa"><p class="q">What is the bottom-of-stack bit for?</p>
     <p class="a">Labels stack. Without a marker there is no way to know whether the next four bytes are another label or the start of the IP header.</p></div>
   </div></details>
+
+  <div class="lab" role="group" aria-labelledby="d-mpls-ttl" id="d-mpls">
+    <div class="lab-hd"><span class="lab-ttl" id="d-mpls-ttl">Lab 23 · label push, swap, pop</span>
+      <span><button class="b on" id="mp-plain">plain LSP</button><button class="b" id="mp-vpn">VPN (2 labels)</button><button class="b" id="mp-step">step ▸</button><button class="b" id="mp-rst">reset</button></span></div>
+    <div class="lab-bd">
+      <div id="mp-stage"></div>
+      <div class="out" id="mp-out" aria-live="polite" style="margin-top:10px"></div>
+    </div>
+  </div>
 </section>
 
 <section class="topic" id="t-bgppath">
@@ -1621,7 +1902,7 @@ MAC = 01:00:5e:7f:00:01</code></pre>
   <p>Consequence: a client opening many short connections accumulates thousands of TIME_WAIT sockets and can exhaust its ephemeral port range. This is a real failure in pollers and load generators. The fix is connection reuse, not turning the timer down.</p>
 
   <div class="lab" role="group" aria-labelledby="d-tcp-ttl" id="d-tcp">
-    <div class="lab-hd"><span class="lab-ttl" id="d-tcp-ttl">Lab 16 · <abbr tabindex="0" title="Transmission Control Protocol">TCP</abbr> state walk</span>
+    <div class="lab-hd"><span class="lab-ttl" id="d-tcp-ttl">Lab 24 · <abbr tabindex="0" title="Transmission Control Protocol">TCP</abbr> state walk</span>
       <span><button class="b" id="tcp-step">step ▸</button><button class="b" id="tcp-play">play</button><button class="b" id="tcp-reset">reset</button></span></div>
     <div class="lab-bd"><div id="tcp-stage"></div><div class="out" id="tcp-log" aria-live="polite" style="margin-top:8px"></div></div>
   </div>
@@ -1662,7 +1943,7 @@ MAC = 01:00:5e:7f:00:01</code></pre>
   <p>The shape is <b><abbr tabindex="0" title="Additive Increase, Multiplicative Decrease">AIMD</abbr> <span class="expand">(Additive Increase, Multiplicative Decrease)</span></b>, additive increase and multiplicative decrease, which is provably fair when flows share a link and produces the sawtooth that is <abbr tabindex="0" title="Transmission Control Protocol">TCP</abbr>'s signature on a congested path.</p>
 
   <div class="lab" role="group" aria-labelledby="d-cwnd-ttl" id="d-cwnd">
-    <div class="lab-hd"><span class="lab-ttl" id="d-cwnd-ttl">Lab 17 · <abbr tabindex="0" title="Additive Increase, Multiplicative Decrease">AIMD</abbr> sawtooth</span>
+    <div class="lab-hd"><span class="lab-ttl" id="d-cwnd-ttl">Lab 25 · <abbr tabindex="0" title="Additive Increase, Multiplicative Decrease">AIMD</abbr> sawtooth</span>
       <span><button class="b" id="cw-step"><abbr tabindex="0" title="Round-Trip Time">RTT</abbr> ▸</button><button class="b" id="cw-play">play</button><button class="b" id="cw-drop">force loss</button><button class="b" id="cw-reset">reset</button></span></div>
     <div class="lab-bd"><div id="cw-stage"></div><div class="out" id="cw-log" aria-live="polite" style="margin-top:8px"></div></div>
   </div>
@@ -1727,6 +2008,137 @@ close()                             close()</code></pre>
   </div></details>
 </section>
 
+<section class="topic" id="t-nagle">
+  <h3><span class="sn">5.5</span> Nagle, delayed ACKs, and the 40 ms stall</h3>
+
+  <div class="callout"><span class="k">In one line</span>
+  <p>Nagle's algorithm forbids sending a second small segment while an earlier one is still unacknowledged, which is exactly right for a terminal session and exactly wrong for a request-response protocol that writes its message in two pieces.</p></div>
+
+  <h4>The problem it solves</h4>
+  <p>A telnet session sends one keystroke at a time. One byte of payload arrives wrapped in twenty bytes of TCP header and twenty of IP header, so the useful fraction is one part in forty-one. On a congested wide-area link a room full of people typing produces a flood of these <b>tinygrams</b>, and the headers alone can saturate the path. Nagle's rule, from RFC 896, is one sentence:</p>
+
+  <div class="callout blue"><span class="k">The rule</span>
+  <p>If there is unacknowledged data outstanding, buffer any new small data until either the outstanding data is acknowledged or a full segment's worth has accumulated.</p></div>
+
+  <p>It is self-clocking, which is the elegant part. On a fast local link acknowledgements return almost immediately, so almost nothing is delayed and you send as fast as you like. On a slow link acknowledgements are scarce, so small writes coalesce automatically into fewer, larger segments. The algorithm adapts to the path without measuring it and without any configuration.</p>
+
+  <h4>Delayed acknowledgements, the other half of the trap</h4>
+  <p>Independently, a receiver does not acknowledge every segment the instant it arrives. It waits a short while, up to 200 ms in most implementations and typically around 40 ms, hoping either to have data of its own to send so the acknowledgement can ride along, or to receive a second segment so one acknowledgement covers both. This saves a great many pure-acknowledgement packets and is entirely sensible on its own.</p>
+
+  <p>Now put the two together. The classic failure is a client that writes a request in two calls: a small header, then a small body.</p>
+
+  <pre><code>write(sock, header, 40);   -> sent immediately, nothing outstanding
+write(sock, body,  200);   -> BLOCKED by Nagle: header is unacknowledged
+                              and this is less than a full segment
+
+receiver: has the header, cannot act on a partial request,
+          so it has nothing to send back, so it delays the ACK...
+
+          ~40 ms of nothing
+
+receiver: delayed-ACK timer fires, ACK sent
+sender:   outstanding data cleared, body finally goes out
+server:   now has the whole request, replies</code></pre>
+  <div class="lab" role="group" aria-labelledby="d-nagle-ttl" id="d-nagle">
+    <div class="lab-hd"><span class="lab-ttl" id="d-nagle-ttl">Lab 26 · Nagle vs TCP_NODELAY</span>
+      <span><button class="b" id="ng-run">simulate &#9654;</button><button class="b" id="ng-skip">skip to end</button><button class="b" id="ng-rst">reset</button></span></div>
+    <div class="lab-bd">
+      <div class="ctrl">
+        <div class="fld"><label class="lbl" for="ng-msg">message</label><input class="t" id="ng-msg" value="Network Programming" style="width:13rem"></div>
+        <div class="fld"><label class="lbl" for="ng-gap">ms per char</label><input class="t" id="ng-gap" type="number" value="250" min="0" max="2000" style="width:5rem"></div>
+        <div class="fld"><label class="lbl" for="ng-rtt">RTT ms</label><input class="t" id="ng-rtt" type="number" value="600" min="1" max="3000" style="width:5rem"></div>
+        <div class="fld"><label class="lbl" for="ng-mss">MSS chars</label><input class="t" id="ng-mss" type="number" value="8" min="1" max="64" style="width:5rem"></div>
+        <div class="fld"><label class="lbl" for="ng-sp">speed</label><select class="t" id="ng-sp"><option value="4">1x</option><option value="8" selected>2x</option><option value="20">5x</option></select></div>
+      </div>
+      <div id="ng-stage"></div>
+      <div class="out" id="ng-out" aria-live="polite" style="margin-top:10px"></div>
+    </div>
+  </div>
+
+
+  <p>Neither mechanism is broken. Nagle is waiting for an acknowledgement; the receiver is waiting for data. Each is behaving correctly and the pair deadlocks until a timer breaks it. Throughput is fine, and latency has a fixed 40 ms hole in it that appears in no CPU profile.</p>
+
+  
+
+
+  <h4>What to do about it</h4>
+  <div class="tw"><table>
+    <tr><th>Fix</th><th>How</th><th>When it is right</th></tr>
+    <tr><td>Write once</td><td>Assemble header and body into one buffer, or use <code>writev</code></td><td>Almost always the correct answer. Removes the interaction rather than disabling a mechanism</td></tr>
+    <tr><td><code>TCP_NODELAY</code></td><td><code>setsockopt</code> to disable Nagle on that socket</td><td>Interactive and real-time protocols where a small message must leave now. Standard for games, RPC, and anything latency-bound</td></tr>
+    <tr><td><code>TCP_CORK</code></td><td>Explicitly hold output until you uncork</td><td>The opposite intent: you know more data is coming and want it batched deliberately</td></tr>
+    <tr><td>Do nothing</td><td>—</td><td>Bulk transfer. Nagle never delays a full-sized segment, so it costs a streaming sender nothing at all</td></tr>
+  </table></div>
+
+  <div class="callout red"><span class="k">Do not disable it reflexively</span>
+  <p><code>TCP_NODELAY</code> is widely applied as a superstition. Nagle only ever delays a <em>small</em> write that follows <em>unacknowledged</em> data, so a bulk sender is unaffected and a well-written request-response client that emits one message per write is unaffected too. Disabling it on a chatty application that writes in many small pieces returns you to tinygrams and can make congestion worse. The question to ask is not "is Nagle on" but "why is my code writing one message in several calls".</p></div>
+
+  <details class="drill"><summary>check</summary><div class="body">
+    <div class="qa"><p class="q">Why does the stall appear only on the second write, not the first?</p>
+    <p class="a">The first write has nothing outstanding, so Nagle permits it. The second is small and arrives while the first is still unacknowledged, which is precisely the condition the algorithm blocks on.</p></div>
+    <div class="qa"><p class="q">Why is Nagle described as self-clocking?</p>
+    <p class="a">Its only trigger is the arrival of an acknowledgement, so the amount of coalescing it performs is set by the path's round-trip time without measuring anything. A fast path barely delays; a slow path batches heavily.</p></div>
+    <div class="qa"><p class="q">A bulk file transfer is slow. Is Nagle a suspect?</p>
+    <p class="a">No. It never delays a full-sized segment, so a streaming sender never meets it. Look at the window, the path's bandwidth-delay product, or congestion control instead.</p></div>
+  </div></details>
+
+  <p class="src"><b>Further:</b> Stevens, TCP/IP Illustrated Vol 1, the interactive data flow chapter, for Nagle and delayed acknowledgements together. RFC 896 is two pages and worth reading whole.</p>
+</section>
+
+<section class="topic" id="t-inetd">
+  <h3><span class="sn">5.6</span> Daemons, inetd and socket activation</h3>
+
+  <div class="callout"><span class="k">In one line</span>
+  <p>Rather than have twenty rarely-used servers each sit in memory holding a listening socket, one process listens on all twenty ports and starts the real server only when a connection actually arrives.</p></div>
+
+  <h4>What a daemon has to do first</h4>
+  <p>A network server runs unattended, so before it does anything useful it must detach from the environment that started it. The conventional sequence: <code>fork</code> and let the parent exit, so the shell gets its prompt back and the child is guaranteed not to be a process group leader; <code>setsid</code> to start a new session with no controlling terminal, so a hangup on that terminal cannot kill it; change the working directory to <code>/</code> so it does not pin a filesystem that someone wants to unmount; reset the file mode creation mask; and close or redirect the inherited descriptors to <code>/dev/null</code> so a stray <code>printf</code> cannot write onto somebody's terminal. Having lost its terminal it also has nowhere to report problems, which is what <code>syslog</code> exists for.</p>
+
+  <h4>The super-server</h4>
+  <p>Every one of those daemons costs memory while it waits, and most of them wait almost all of the time. <b>inetd</b> inverts the arrangement. It reads a configuration file listing services, creates a listening socket for each, and blocks in <code>select</code> across all of them at once. When a connection arrives:</p>
+
+  <ol>
+    <li><code>accept</code> the connection on that socket.</li>
+    <li><code>fork</code>.</li>
+    <li>In the child, <code>dup2</code> the connected socket onto descriptors 0, 1 and 2, then close the rest.</li>
+    <li><code>exec</code> the real server.</li>
+  </ol>
+
+  <div class="callout blue"><span class="k">Why step 3 is the clever part</span>
+  <p>After the <code>dup2</code>, the service program's standard input, standard output and standard error <em>are</em> the network connection. It therefore needs no networking code whatsoever: it reads from stdin and writes to stdout exactly as a filter does, and inetd has already done the socket, bind, listen and accept on its behalf. This is why so many small Unix services were trivially network-enabled, and it is the sharpest demonstration in the system of descriptors being a uniform interface.</p></div>
+  <div class="lab" role="group" aria-labelledby="d-inetd-ttl" id="d-inetd">
+    <div class="lab-hd"><span class="lab-ttl" id="d-inetd-ttl">Lab 27 · standalone daemons vs inetd</span>
+      <span><button class="b" id="in-conn">connection arrives ▸</button><button class="b" id="in-close">close one</button><button class="b" id="in-rst">reset</button></span></div>
+    <div class="lab-bd">
+      <div id="in-stage"></div>
+      <div class="out" id="in-out" aria-live="polite" style="margin-top:10px"></div>
+    </div>
+  </div>
+
+
+  
+
+
+  <h4>wait and nowait</h4>
+  <p>The configuration distinguishes two modes and the difference matters. A <b>nowait</b> service, the normal case for TCP, gets one forked child per connection and inetd returns immediately to its <code>select</code> loop, so many connections proceed in parallel. A <b>wait</b> service, common for UDP, has inetd hand the socket over and stop selecting on it until that child exits, because a datagram socket has no per-connection socket to hand off; the child must consume the traffic itself. Getting this wrong produces either a service that handles one client at a time for no reason, or a fork bomb as inetd repeatedly starts a server for a datagram that nobody has read.</p>
+
+  <h4>The trade, and where the idea went</h4>
+  <p>The saving is memory and administrative uniformity: one place for access control, logging and rate limiting across every small service. The cost is a <code>fork</code> and an <code>exec</code> on every single connection, which is fine for a login every few minutes and hopeless for a web server. Busy servers therefore always run standalone and do their own accept loop.</p>
+  <p><b>xinetd</b> extended the idea with per-service access control and rate limits. <b>systemd socket activation</b> is the modern descendant and improves on it in one important way: systemd holds the listening socket and passes it to the service, but the service is started only once and keeps running, so there is no per-connection exec. It also means the socket exists from boot, so a client connecting before the service is ready blocks in the kernel backlog rather than being refused, which removes a whole class of start-up ordering problems.</p>
+
+  <details class="drill"><summary>check</summary><div class="body">
+    <div class="qa"><p class="q">Why does a daemon call setsid?</p>
+    <p class="a">To become a session leader with no controlling terminal, so a hangup on the terminal that started it cannot deliver SIGHUP and kill it.</p></div>
+    <div class="qa"><p class="q">How does a service started by inetd read from the network without any socket calls?</p>
+    <p class="a">inetd dup2s the accepted socket onto descriptors 0, 1 and 2 before exec, so ordinary reads and writes on stdin and stdout go to the connection.</p></div>
+    <div class="qa"><p class="q">Why would you never run a busy web server from inetd?</p>
+    <p class="a">A fork and an exec per connection. That overhead is irrelevant at one connection a minute and ruinous at thousands a second.</p></div>
+  </div></details>
+
+  <p class="src"><b>Further:</b> Stevens, UNIX Network Programming Vol 1, the daemon processes and inetd chapter. APUE covers the daemonising sequence and syslog in more depth.</p>
+</section>
+
+
 </div></div>
 </div>
 
@@ -1751,10 +2163,10 @@ close()                             close()</code></pre>
   <p>Your stub asks a <b>recursive resolver</b> for a final answer. That resolver, with nothing cached, queries <i>iteratively</i>: root, referral to com, com, referral to example.com's nameservers, then one of those for the record. Every step is cached against its <abbr tabindex="0" title="Time To Live">TTL</abbr> <span class="expand">(Time To Live)</span>, which is why the second lookup is instant and why a changed record takes time to appear everywhere.</p>
 
   <div class="lab" role="group" aria-labelledby="d-dns-ttl" id="d-dns">
-    <div class="lab-hd"><span class="lab-ttl" id="d-dns-ttl">Lab 18 · resolution walk</span>
+    <div class="lab-hd"><span class="lab-ttl" id="d-dns-ttl">Lab 28 · resolution walk</span>
       <span><button class="b" id="dns-step">step ▸</button><button class="b" id="dns-reset">reset</button></span></div>
     <div class="lab-bd">
-      <div class="ctrl"><label class="lbl" for="dns-name">name</label><input class="t" id="dns-name" value="www.example.com" style="width:14rem"></div>
+      <div class="ctrl"><div class="fld"><label class="lbl" for="dns-name">name</label><input class="t" id="dns-name" value="www.example.com" style="width:14rem"></div></div>
       <div class="out" id="dns-log" aria-live="polite"></div>
     </div>
   </div>
@@ -1781,6 +2193,19 @@ close()                             close()</code></pre>
     <p class="q">You changed an A record; some users still see the old one.</p>
     <p class="a">Caching against the <abbr tabindex="0" title="Time To Live">TTL</abbr>. Lower the <abbr tabindex="0" title="Time To Live">TTL</abbr> in advance of a planned change.</p>
   </div></details>
+
+  <div class="lab" role="group" aria-labelledby="d-dnsc-ttl" id="d-dnsc">
+    <div class="lab-hd"><span class="lab-ttl" id="d-dnsc-ttl">Lab 29 · recursive vs iterative, counted</span>
+      <span><button class="b" id="dc-step">step ▸</button><button class="b" id="dc-rst">reset</button></span></div>
+    <div class="lab-bd">
+      <div class="ctrl">
+        <div class="fld"><label class="lbl" for="dc-name">name</label><input class="t" id="dc-name" value="www.example.com" style="width:12rem"></div>
+        <div class="fld"><label class="lbl" for="dc-cache">resolver cache</label><select class="t" id="dc-cache"><option value="cold">cold</option><option value="tld">knows .com</option><option value="warm">has the answer</option></select></div>
+      </div>
+      <div id="dc-stage"></div>
+      <div class="out" id="dc-out" aria-live="polite" style="margin-top:10px"></div>
+    </div>
+  </div>
 </section>
 
 <section class="topic" id="t-http">
@@ -1790,11 +2215,10 @@ close()                             close()</code></pre>
   <p>A request is a method, a request-target, a version, headers, and an optional body. Methods carry semantics that matter operationally. <b>GET</b> is safe and idempotent. <b>PUT</b> and <b>DELETE</b> are idempotent but not safe. <b>POST</b> is neither. Idempotent means repeating has the same effect as doing it once, which is precisely what makes automatic retry safe — a client may retry a GET after a timeout and must not blindly retry a POST, because a timeout cannot distinguish a lost request from a lost response.</p>
 
   <div class="lab" role="group" aria-labelledby="d-http-ttl" id="d-http">
-    <div class="lab-hd"><span class="lab-ttl" id="d-http-ttl">Lab 19 · message anatomy</span>
+    <div class="lab-hd"><span class="lab-ttl" id="d-http-ttl">Lab 30 · message anatomy</span>
       <span><button class="b on" aria-pressed="true" id="ht-req">request</button><button class="b" id="ht-res">response</button></span></div>
     <div class="lab-bd"><div class="out" id="ht-out" aria-live="polite"></div>
-      <div class="ctrl" style="margin-top:10px"><label class="lbl" for="ht-code">status lookup</label>
-        <input class="t" id="ht-code" value="504" style="width:5rem"><span class="mono" id="ht-desc"></span></div>
+      <div class="ctrl" style="margin-top:10px"><div class="fld"><label class="lbl" for="ht-code">status lookup</label><input class="t" id="ht-code" value="504" style="width:5rem"></div><span class="mono" id="ht-desc"></span></div>
     </div>
   </div>
 
@@ -1833,7 +2257,7 @@ close()                             close()</code></pre>
   <p>Public key operations are orders of magnitude slower than symmetric ones, so <abbr tabindex="0" title="Transport Layer Security">TLS</abbr> uses the expensive kind exactly once, to authenticate the peer and agree a key, then switches.</p>
 
   <div class="lab" role="group" aria-labelledby="d-tls-ttl" id="d-tls">
-    <div class="lab-hd"><span class="lab-ttl" id="d-tls-ttl">Lab 20 · <abbr tabindex="0" title="Transport Layer Security">TLS</abbr> 1.3 handshake</span>
+    <div class="lab-hd"><span class="lab-ttl" id="d-tls-ttl">Lab 31 · <abbr tabindex="0" title="Transport Layer Security">TLS</abbr> 1.3 handshake</span>
       <span><button class="b" id="tls-step">step ▸</button><button class="b" id="tls-rst">reset</button></span></div>
     <div class="lab-bd"><div class="out" id="tls-out" aria-live="polite"></div></div>
   </div>
@@ -2103,18 +2527,17 @@ close()                             close()</code></pre>
   <p>Below is a real-shaped 74-byte frame: Ethernet, IPv4, <abbr tabindex="0" title="Transmission Control Protocol">TCP</abbr> <span class="expand">(Transmission Control Protocol)</span>, with the start of an <abbr tabindex="0" title="Hypertext Transfer Protocol">HTTP</abbr> <span class="expand">(Hypertext Transfer Protocol)</span> request. Click any byte and the panel names the field, gives its value, and says what the value means. Toggle the layer buttons to colour one header at a time.</p>
 
   <div class="lab" role="group" aria-labelledby="d-hex-ttl" id="d-hex">
-    <div class="lab-hd"><span class="lab-ttl" id="d-hex-ttl">Lab 21 · packet decoder</span>
+    <div class="lab-hd"><span class="lab-ttl" id="d-hex-ttl">Lab 32 · packet decoder</span>
       <span><button class="b on" aria-pressed="true" id="hx-all">all</button><button class="b" aria-pressed="false" id="hx-eth">eth</button><button class="b" aria-pressed="false" id="hx-ip">ip</button><button class="b" aria-pressed="false" id="hx-tcp">tcp</button><button class="b" aria-pressed="false" id="hx-pay">payload</button></span></div>
     <div class="lab-bd">
       <div class="ctrl">
-        <label class="lbl" for="hx-sel">sample</label>
-        <select class="t" id="hx-sel">
+        <div class="fld"><label class="lbl" for="hx-sel">sample</label><select class="t" id="hx-sel">
           <option value="http">TCP SYN + HTTP GET</option>
           <option value="arp">ARP request</option>
           <option value="dns">DNS query over UDP</option>
           <option value="icmp">ICMP echo request</option>
           <option value="syn">TCP SYN with options</option>
-        </select>
+        </select></div>
         <button class="b" id="hx-walk">walk fields ▸</button><button class="b" id="hx-rst">reset</button>
       </div>
       <details class="paste"><summary>decode your own capture</summary>
@@ -2173,10 +2596,10 @@ ss -tanp | head -30</code></pre>
   <p class="sig">one line · everything in this notebook happens in the next two seconds</p>
 
   <div class="lab" role="group" aria-labelledby="d-journey-ttl" id="d-journey">
-    <div class="lab-hd"><span class="lab-ttl" id="d-journey-ttl">Lab 22 · full-stack trace</span>
+    <div class="lab-hd"><span class="lab-ttl" id="d-journey-ttl">Lab 33 · full-stack trace</span>
       <span><button class="b" id="j-back">◂</button><button class="b" id="j-step">step ▸</button><button class="b" id="j-play">play</button><button class="b" id="j-reset">reset</button></span></div>
     <div class="lab-bd">
-      <div class="ctrl"><label class="lbl" for="j-url">url</label><input class="t" id="j-url" value="https://www.example.com/index.html" style="flex:1;min-width:14rem"></div>
+      <div class="ctrl"><div class="fld"><label class="lbl" for="j-url">url</label><input class="t" id="j-url" value="https://www.example.com/index.html" style="flex:1;min-width:14rem"></div></div>
       <div id="j-stage"></div><div class="out" id="j-log" aria-live="polite" style="margin-top:8px"></div>
     </div>
   </div>
@@ -2258,6 +2681,25 @@ function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
     if(mq.addEventListener)mq.addEventListener("change",onchange);
     else if(mq.addListener)mq.addListener(onchange);
   }catch(e){}
+})();
+
+
+/* ---- layout width toggle ---- */
+(function(){
+  var btn=$("widthtog"),root=document.documentElement,sr=$("wt-sr");
+  if(!btn)return;
+  function apply(w,persist){
+    root.setAttribute("data-width",w);
+    var wide=(w==="wide");
+    btn.setAttribute("aria-pressed",wide?"true":"false");
+    btn.setAttribute("aria-label",wide?"Switch to standard width":"Switch to wide layout");
+    if(sr)sr.textContent=wide?"wide layout active":"standard width active";
+    if(persist){try{localStorage.setItem("nb-width",w);}catch(e){}}
+  }
+  apply(root.getAttribute("data-width")||"standard",false);
+  btn.addEventListener("click",function(){
+    apply(root.getAttribute("data-width")==="wide"?"standard":"wide",true);
+  });
 })();
 
 /* ---- perpetual index bar: parts across, subtopics in a dropdown ---- */
@@ -2402,7 +2844,7 @@ function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
     var util=bytes>0?Math.min(100,winB/bytes*100):0,need=Math.ceil(kb);
     out.innerHTML="BDP = "+bw+" Mbps x "+rtt+" ms\n"+
       "    = <span class='hi'>"+Math.round(bits).toLocaleString()+" bits</span> = "+
-      (bytes>1048576?(bytes/1048576).toFixed(2)+" MB":kb.toFixed(1)+" KB")+" in flight\n"+
+      (bytes>1e6?(bytes/1e6).toFixed(2)+" MB":kb.toFixed(1)+" KB")+" in flight\n"+
       "--------------------------------------------\n"+
       "with a "+win+" KB window you fill <span class='hi'>"+util.toFixed(1)+"%</span> of the pipe\n"+
       "ceiling with that window  ~ "+((winB*8/(rtt/1000))/1e6).toFixed(1)+" Mbps\n"+
@@ -3528,28 +3970,61 @@ var _bin=function(n){return [24,16,8,0].map(function(s){return ((n>>>s)&255).toS
 /* LAB 23 token bucket */
 (function(){
   var stage=$("tb-stage"),out=$("tb-out");if(!stage)return;
-  var tok=0,t=0,q=0,hist=[],timer=null,sent=0,drop=0,arr=0;
+  var tok=0,t=0,q=0,hist=[],timer=null,sent=0,drop=0,arr=0,lastNote="";
   function P(id){return Math.max(0,+$(id).value||0);}
-  function reset(){tok=P("tb-b");t=0;q=0;sent=0;drop=0;arr=0;hist=[];draw();
-    out.innerHTML="<span class='f'>bucket full at "+tok+" tokens. Each tick adds r, each packet spends 1.</span>";}
-  function tick(burst){
-    var r=P("tb-r"),b=P("tb-b"),a=burst?b+P("tb-a")+4:P("tb-a"),mode=$("tb-m").value;
-    t++; tok=Math.min(b,tok+r); arr+=a;
-    var offered=a+(mode==="shape"?q:0), pass=Math.min(offered,tok);
+  function reset(){
+    tok=P("tb-b");t=0;q=0;sent=0;drop=0;arr=0;hist=[];lastNote="";
+    draw();
+    out.innerHTML="<span class='f'>bucket starts full at "+tok+" tokens. each tick adds r; each unit of\n"+
+      "traffic spends one token. an idle sender banks tokens up to b, which is exactly\n"+
+      "the burst it is later allowed to send.</span>";
+  }
+  /* arrivals for this tick. bursty = four idle ticks, then one burst of 2b. */
+  function arrivals(force){
+    if(force) return P("tb-b")*2;
+    var p=$("tb-p").value, a=P("tb-a");
+    if(p==="silent") return 0;
+    if(p==="bursty") return (t%5===4)? Math.round(a*5) : 0;
+    return a;
+  }
+  function tick(force){
+    var r=P("tb-r"),b=P("tb-b"),mode=$("tb-m").value;
+    var a=arrivals(force);
+    t++;
+    tok=Math.min(b,tok+r);                       /* refill, capped at depth */
+    arr+=a;
+    var offered=a+(mode==="shape"?q:0);
+    var pass=Math.min(offered,tok);
     tok-=pass; sent+=pass;
-    var excess=offered-pass;
-    if(mode==="shape"){ q=Math.min(excess, b*4); drop+=excess-q; }
-    else { drop+=excess; q=0; }
-    hist.push({t:t,tok:tok,pass:pass,drop:excess-(mode==="shape"?q:0),q:q,a:a});
+    var excess=offered-pass, dropped=0;
+    if(mode==="shape"){
+      var qmax=b*3;
+      q=Math.min(excess,qmax);
+      dropped=excess-q;                          /* only what the queue cannot hold */
+    } else {
+      q=0; dropped=excess;                       /* policing keeps no queue at all */
+    }
+    drop+=dropped;
+    hist.push({t:t,tok:tok,pass:pass,drop:dropped,q:q,a:a});
     if(hist.length>34)hist.shift();
     draw();
+    var delay=(mode==="shape"&&r>0)?(q/r):0;
+    var note;
+    if(a===0) note="<span class='f'>idle tick: no traffic, so the bucket refills toward b. this is the burst being banked.</span>";
+    else if(dropped>0&&mode==="police") note="<span class='r'>over the contract: policing has no buffer, so the excess is discarded immediately.</span>";
+    else if(mode==="shape"&&q>0) note="<span class='f'>shaping holds the excess instead of dropping it. the traffic comes out smooth, and\nthe price is "+delay.toFixed(1)+" ticks of added delay for whatever is at the back of the queue.</span>";
+    else if(a>tok+pass&&pass===a) note="<span class='g'>the whole burst fit: the banked tokens paid for it.</span>";
+    else note="<span class='f'>within contract: tokens were available, nothing was held or discarded.</span>";
+    lastNote=note;
     out.innerHTML=
-      "tick "+t+"   arrivals "+a+"   forwarded <span class='grn'>"+pass+"</span>"+
+      "tick "+t+"   arrivals "+a+"   forwarded <span class='g'>"+pass+"</span>"+
       (mode==="shape"?"   queued <span class='b'>"+q+"</span>":"")+
-      "   dropped <span class='red'>"+(excess-(mode==="shape"?q:0))+"</span>\n"+
-      "tokens "+tok.toFixed(1)+" / "+b+"   long-run rate = r = "+r+" per tick\n"+
-      "<span class='f'>totals: offered "+arr+", forwarded "+sent+", dropped "+drop+
-      " ("+(arr?(100*drop/arr).toFixed(1):"0.0")+"%)</span>";
+      "   dropped <span class='r'>"+dropped+"</span>\n"+
+      "tokens "+tok.toFixed(1)+" / "+b+"   refill r="+r+"/tick"+
+        (mode==="shape"?"   queue delay "+delay.toFixed(1)+" ticks":"")+"\n"+
+      "totals: offered "+arr+", forwarded "+sent+", dropped "+drop+
+        " ("+(arr?(100*drop/arr).toFixed(1):"0.0")+"%)"+
+        (t?"   long-run rate "+(sent/t).toFixed(2)+"/tick, bounded by r="+r:"")+"\n"+note;
   }
   function draw(){
     var b=P("tb-b"),W=560,H=132,pad=26,n=Math.max(12,hist.length);
@@ -3560,22 +4035,27 @@ var _bin=function(n){return [24,16,8,0].map(function(s){return ((n>>>s)&255).toS
       var bw=Math.max(3,(W-pad-8)/n-2);
       var hp=Math.max(0,(hh.pass/Math.max(b,1))*(H-40));
       var hd=Math.max(0,(hh.drop/Math.max(b,1))*(H-40));
+      var hq=Math.max(0,(hh.q/Math.max(b,1))*(H-40));
       bars+='<rect x="'+x(i).toFixed(1)+'" y="'+(H-22-hp).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+hp.toFixed(1)+'" fill="var(--pen-green)" opacity=".55"/>';
-      if(hd>0)bars+='<rect x="'+x(i).toFixed(1)+'" y="'+(H-22-hp-hd).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+hd.toFixed(1)+'" fill="var(--pen-red)" opacity=".6"/>';
+      if(hq>0)bars+='<rect x="'+x(i).toFixed(1)+'" y="'+(H-22-hp-hq).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+hq.toFixed(1)+'" fill="var(--pen-blue)" opacity=".35"/>';
+      if(hd>0)bars+='<rect x="'+x(i).toFixed(1)+'" y="'+(H-22-hp-hq-hd).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+hd.toFixed(1)+'" fill="var(--pen-red)" opacity=".6"/>';
       line+=(i?" L":"M")+(x(i)+bw/2).toFixed(1)+" "+y(hh.tok).toFixed(1);
     });
-    stage.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="token bucket over time">'+
+    stage.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" style="border:1.5px solid var(--ink);background:var(--white)">'+
       '<line x1="'+pad+'" y1="'+(H-22)+'" x2="'+(W-8)+'" y2="'+(H-22)+'" stroke="var(--ink)" stroke-width="1.5"/>'+
       '<line x1="'+pad+'" y1="10" x2="'+pad+'" y2="'+(H-22)+'" stroke="var(--ink)" stroke-width="1.5"/>'+
+      '<line x1="'+pad+'" y1="'+y(b).toFixed(1)+'" x2="'+(W-8)+'" y2="'+y(b).toFixed(1)+'" stroke="var(--pen-blue)" stroke-dasharray="3 3" opacity=".5"/>'+
+      '<text x="'+(W-10)+'" y="'+(y(b)-3).toFixed(1)+'" font-size="8" text-anchor="end" font-family="monospace" fill="var(--ink-faint)">depth b</text>'+
       bars+
       (line?'<path d="'+line+'" fill="none" stroke="var(--pen-blue)" stroke-width="2"/>':'')+
-      '<text x="2" y="16" font-size="9" font-family="monospace" fill="var(--ink-soft)">tokens</text>'+
-      '<text x="'+(W-8)+'" y="'+(H-6)+'" font-size="9" text-anchor="end" font-family="monospace" fill="var(--ink-soft)">ticks</text>'+
+      '<text x="2" y="14" font-size="8" font-family="monospace" fill="var(--ink-faint)">tokens</text>'+
+      '<text x="'+(W-8)+'" y="'+(H-6)+'" font-size="8" text-anchor="end" font-family="monospace" fill="var(--ink-faint)">ticks</text>'+
       '</svg>'+
       '<p class="mono" style="margin:4px 0 0;color:var(--ink-soft);font-size:10.5px">'+
-      '<span style="color:var(--pen-blue)">━</span> tokens in bucket &nbsp; '+
-      '<span style="color:var(--pen-green)">█</span> forwarded &nbsp; '+
-      '<span style="color:var(--pen-red)">█</span> dropped</p>';
+      '<span style="color:var(--pen-blue)">&#9473;</span> tokens in bucket &nbsp; '+
+      '<span style="color:var(--pen-green)">&#9608;</span> forwarded &nbsp; '+
+      '<span style="color:var(--pen-blue)">&#9608;</span> queued &nbsp; '+
+      '<span style="color:var(--pen-red)">&#9608;</span> dropped</p>';
   }
   function stop(){if(timer){clearInterval(timer);timer=null;$("tb-run").textContent="run";$("tb-run").classList.remove("on");}}
   $("tb-step").onclick=function(){tick(false);};
@@ -3583,8 +4063,716 @@ var _bin=function(n){return [24,16,8,0].map(function(s){return ((n>>>s)&255).toS
   $("tb-run").onclick=function(){if(timer)return stop();
     this.textContent="pause";this.classList.add("on");timer=setInterval(function(){tick(false);},520);};
   $("tb-rst").onclick=function(){stop();reset();};
-  ["tb-r","tb-b","tb-a","tb-m"].forEach(function(id){$(id).addEventListener("change",function(){stop();reset();});});
+  ["tb-r","tb-b","tb-a","tb-m","tb-p"].forEach(function(id){$(id).addEventListener("change",function(){stop();reset();});});
   reset();
+})();
+</script>
+
+<script>
+(function(){
+"use strict";
+var C={ink:"var(--ink)",soft:"var(--ink-soft)",faint:"var(--ink-faint)",rule:"var(--rule)",
+  red:"var(--pen-red)",blue:"var(--pen-blue)",green:"var(--pen-green)",amber:"var(--pen-amber)",
+  paper:"var(--white)"};
+function svg(w,h,body){return '<svg viewBox="0 0 '+w+' '+h+'" style="border:1.5px solid var(--ink);background:var(--white)">'+body+'</svg>';}
+function txt(x,y,s,o){o=o||{};return '<text x="'+x+'" y="'+y+'" font-size="'+(o.s||9)+'" font-family="monospace" fill="'+(o.f||C.soft)+'"'+(o.a?' text-anchor="'+o.a+'"':'')+(o.w?' font-weight="'+o.w+'"':'')+'>'+(o.esc0||'')+s+'</text>';}
+
+/* LAB 24 optical link budget */
+(function(){
+  var out=$("ob-out"),stage=$("ob-stage");if(!out)return;
+  var D={"ob-tx":3,"ob-km":80,"ob-nm":"0.2","ob-sp":8,"ob-amp":0,"ob-rx":-28};
+  function num(id){var v=parseFloat($(id).value);return isNaN(v)?0:v;}
+  function calc(){
+    var tx=num("ob-tx"),km=num("ob-km"),a=parseFloat($("ob-nm").value),sp=num("ob-sp"),
+        amp=num("ob-amp"),rx=num("ob-rx");
+    var fib=km*a, spl=sp*0.1, con=2*0.5, pen=1.0;      /* 0.1 dB splice, 0.5 dB connector, 1 dB ageing */
+    var arrive=tx-fib-spl-con-pen+amp;
+    var margin=arrive-rx;
+    var rows=[["launch power",tx,tx],["fibre "+km+" km @ "+a+" dB/km",-fib,tx-fib],
+      [sp+" splices @ 0.10 dB",-spl,tx-fib-spl],["2 connectors @ 0.50 dB",-con,tx-fib-spl-con],
+      ["ageing + repair penalty",-pen,tx-fib-spl-con-pen]];
+    if(amp) rows.push(["EDFA gain",amp,arrive]);
+    var s="";
+    rows.forEach(function(r){
+      s+="  "+String(r[0]).padEnd(30)+String((r[1]>0?"+":"")+r[1].toFixed(2)).padStart(8)+" dB"+
+         "     running "+r[2].toFixed(2).padStart(7)+" dBm\n";
+    });
+    out.innerHTML=s+
+      "  "+"".padEnd(30,"-")+"\n"+
+      "  arrives at receiver          "+arrive.toFixed(2).padStart(8)+" dBm\n"+
+      "  receiver sensitivity         "+rx.toFixed(2).padStart(8)+" dBm\n"+
+      "  <span class='hi'>margin "+(margin>=0?"+":"")+margin.toFixed(2)+" dB</span>   "+
+      (margin>=3?"<span class='g'>link closes with healthy margin</span>":
+       margin>=0?"<span class='r'>closes, but under 3 dB there is nothing left for repairs</span>":
+                 "<span class='r'>link does not close: add an amplifier or shorten the span</span>")+"\n"+
+      "<span class='f'>  decibels add because the underlying losses multiply. 3 dB is half the power.</span>";
+    draw(tx,km,a,arrive,rx);
+  }
+  function draw(tx,km,a,arrive,rx){
+    var W=560,H=120,pad=40,x1=W-14;
+    var maxkm=Math.max(km,1), pmin=Math.min(rx-6,arrive-4), pmax=Math.max(tx+2,0);
+    function X(k){return pad+(k/maxkm)*(x1-pad);}
+    function Y(p){return H-24-((p-pmin)/(pmax-pmin))*(H-40);}
+    var d="M"+X(0)+" "+Y(tx).toFixed(1)+" L"+X(km)+" "+Y(arrive).toFixed(1);
+    stage.innerHTML=svg(W,H,
+      '<line x1="'+pad+'" y1="'+(H-24)+'" x2="'+x1+'" y2="'+(H-24)+'" stroke="'+C.ink+'" stroke-width="1.5"/>'+
+      '<line x1="'+pad+'" y1="12" x2="'+pad+'" y2="'+(H-24)+'" stroke="'+C.ink+'" stroke-width="1.5"/>'+
+      '<line x1="'+pad+'" y1="'+Y(rx).toFixed(1)+'" x2="'+x1+'" y2="'+Y(rx).toFixed(1)+'" stroke="'+C.red+'" stroke-dasharray="4 3"/>'+
+      txt(x1-2,Y(rx)-4,"receiver sensitivity",{a:"end",f:C.red,esc0:""})+
+      '<path d="'+d+'" fill="none" stroke="'+C.blue+'" stroke-width="2"/>'+
+      txt(4,16,"dBm",{esc0:""})+txt(x1,H-8,"km",{a:"end",esc0:""})+
+      txt(X(0)+3,Y(tx)-5,"launch",{f:C.blue,esc0:""})+
+      txt(X(km)-3,Y(arrive)-5,"arrival",{a:"end",f:C.blue,esc0:""}));
+  }
+  ["ob-tx","ob-km","ob-nm","ob-sp","ob-amp","ob-rx"].forEach(function(id){
+    $(id).addEventListener("input",calc);$(id).addEventListener("change",calc);});
+  $("ob-rst").onclick=function(){for(var k in D)$(k).value=D[k];calc();};
+  calc();
+})();
+
+/* LAB 25 WDM channel plan */
+(function(){
+  var out=$("wd-out"),stage=$("wd-stage");if(!out)return;
+  var plan="dw";
+  var PLANS={cw:{name:"CWDM",spacing_nm:20,start:1471,ghz:null,max:18,edfa:false},
+             dw:{name:"DWDM 100 GHz",spacing_nm:0.8,start:1530,ghz:100,max:40,edfa:true},
+             dw50:{name:"DWDM 50 GHz",spacing_nm:0.4,start:1530,ghz:50,max:80,edfa:true}};
+  function draw(){
+    var p=PLANS[plan],n=Math.max(1,Math.min(p.max,parseInt($("wd-n").value)||8)),
+        rate=Math.max(1,parseInt($("wd-rate").value)||10);
+    var lo=p.start-p.spacing_nm, hi=p.start+n*p.spacing_nm;
+    var W=560,H=110,pad=34,x1=W-12;
+    function X(nm){return pad+((nm-lo)/(hi-lo))*(x1-pad);}
+    var peaks="",labels="";
+    for(var i=0;i<n;i++){
+      var nm=p.start+i*p.spacing_nm,x=X(nm);
+      peaks+='<line x1="'+x.toFixed(1)+'" y1="'+(H-26)+'" x2="'+x.toFixed(1)+'" y2="26" stroke="'+
+        (p.edfa?C.blue:C.amber)+'" stroke-width="'+(n>24?1:2)+'"/>';
+      if(n<=12) labels+=txt(x,20,nm.toFixed(p.spacing_nm<1?1:0),{a:"middle",s:8,f:C.faint,esc0:""});
+    }
+    var band="";
+    if(p.edfa){
+      var a=X(Math.max(lo,1530)),b=X(Math.min(hi,1565));
+      band='<rect x="'+a.toFixed(1)+'" y="24" width="'+Math.max(0,b-a).toFixed(1)+'" height="'+(H-50)+
+           '" fill="'+C.green+'" opacity=".10"/>'+txt(a+4,H-32,"EDFA C-band",{s:8,f:C.green,esc0:""});
+    }
+    stage.innerHTML=svg(W,H, band+peaks+labels+
+      '<line x1="'+pad+'" y1="'+(H-26)+'" x2="'+x1+'" y2="'+(H-26)+'" stroke="'+C.ink+'" stroke-width="1.5"/>'+
+      txt(pad,H-10,lo.toFixed(0)+" nm",{s:8,esc0:""})+txt(x1,H-10,hi.toFixed(0)+" nm",{a:"end",s:8,esc0:""}));
+    var span=(n*p.spacing_nm).toFixed(1);
+    out.innerHTML=
+      "  plan            <span class='hi'>"+p.name+"</span>\n"+
+      "  channels        "+n+" of "+p.max+" the plan allows\n"+
+      "  spacing         "+p.spacing_nm+" nm"+(p.ghz?"  = "+p.ghz+" GHz at 1550 nm":"")+"\n"+
+      "  occupied        "+span+" nm, from "+p.start+" to "+(p.start+(n-1)*p.spacing_nm).toFixed(1)+" nm\n"+
+      "  capacity        "+n+" x "+rate+" = <span class='hi'>"+(n*rate)+" Gbit/s</span> on one fibre pair\n"+
+      "  amplifiable     "+(p.edfa?"<span class='g'>yes, the channels sit in the erbium gain band</span>"
+                                  :"<span class='r'>no, the span is far wider than an EDFA amplifies</span>")+"\n"+
+      "<span class='f'>  each channel is independent: one may be Ethernet and its neighbour something else.\n"+
+      "  the fibre carries light, and light does not know what a frame is.</span>";
+  }
+  function pick(k,id){plan=k;["wd-cw","wd-dw","wd-dw50"].forEach(function(x){$(x).classList.remove("on");});
+    $(id).classList.add("on");draw();}
+  $("wd-cw").onclick=function(){pick("cw","wd-cw");};
+  $("wd-dw").onclick=function(){pick("dw","wd-dw");};
+  $("wd-dw50").onclick=function(){pick("dw50","wd-dw50");};
+  ["wd-n","wd-rate"].forEach(function(id){$(id).addEventListener("input",draw);});
+  draw();
+})();
+
+/* LAB 26 wavelength continuity */
+(function(){
+  var out=$("ox-out"),stage=$("ox-stage");if(!out)return;
+  var NODES=["A","B","C","D"],NL=6,used,conv=false;
+  function reset(){
+    used=[[],[],[]];
+    for(var l=0;l<3;l++) for(var w=0;w<NL;w++) used[l][w]=Math.random()<0.45;
+    /* guarantee at least one free lambda per link so the demo is never trivially dead */
+    for(var l2=0;l2<3;l2++){ if(used[l2].every(function(x){return x;})) used[l2][Math.floor(Math.random()*NL)]=false; }
+    draw(null); say("");
+  }
+  function commonFree(){
+    for(var w=0;w<NL;w++) if(!used[0][w]&&!used[1][w]&&!used[2][w]) return w;
+    return -1;
+  }
+  function segFree(a,b){ /* free lambda on links a..b inclusive */
+    for(var w=0;w<NL;w++){var ok=true;for(var l=a;l<=b;l++) if(used[l][w]){ok=false;break;} if(ok)return w;}
+    return -1;
+  }
+  function draw(path){
+    var W=560,H=150,cw=64,gap=(W-2*20-4*cw)/3,y=30;
+    var s="";
+    NODES.forEach(function(n,i){
+      var x=20+i*(cw+gap);
+      s+='<rect x="'+x+'" y="'+y+'" width="'+cw+'" height="30" fill="var(--white)" stroke="'+C.ink+'" stroke-width="1.5"/>'+
+         txt(x+cw/2,y+19,n+(i===2&&conv?" *":""),{a:"middle",s:12,f:C.ink,w:"700",esc0:""});
+    });
+    for(var l=0;l<3;l++){
+      var x1=20+l*(cw+gap)+cw,x2=20+(l+1)*(cw+gap);
+      s+='<line x1="'+x1+'" y1="'+(y+15)+'" x2="'+x2+'" y2="'+(y+15)+'" stroke="'+C.ink+'" stroke-width="1.5"/>';
+      for(var w=0;w<NL;w++){
+        var cx=x1+8+w*((x2-x1-16)/(NL-1)),cy=y+56+0;
+        var on=used[l][w], sel=path&&path[l]===w;
+        s+='<rect x="'+(cx-5).toFixed(1)+'" y="'+(cy+w*11)+'" width="10" height="9" '+
+           'fill="'+(sel?C.green:on?C.red:"none")+'" opacity="'+(sel?1:on?.55:1)+
+           '" stroke="'+(sel?C.green:C.rule)+'" stroke-width="1"/>';
+      }
+      s+=txt((x1+x2)/2,y+50,"link "+(l+1),{a:"middle",s:8,f:C.faint,esc0:""});
+    }
+    for(var w2=0;w2<NL;w2++) s+=txt(12,y+64+w2*11,"λ"+(w2+1),{s:8,f:C.faint,esc0:""});
+    stage.innerHTML=svg(W,H,s);
+  }
+  function say(m){
+    var free=[];
+    for(var w=0;w<NL;w++){var c=[];for(var l=0;l<3;l++) if(!used[l][w]) c.push(l+1);
+      free.push("λ"+(w+1)+" free on links "+(c.length?c.join(","):"none"));}
+    out.innerHTML="  "+free.join("\n  ")+"\n  "+"".padEnd(46,"-")+"\n"+(m||
+      "<span class='f'>  press route. a lightpath needs ONE wavelength free on every hop.</span>");
+  }
+  $("ox-route").onclick=function(){
+    var w=commonFree();
+    if(w>=0){ draw([w,w,w]);
+      say("  <span class='g'>established on λ"+(w+1)+" end to end.</span>\n"+
+          "<span class='f'>  the same colour was free on all three hops, so no conversion was needed.</span>");
+      return; }
+    if(conv){
+      var w1=segFree(0,1),w2=segFree(2,2);
+      if(w1>=0&&w2>=0){ draw([w1,w1,w2]);
+        say("  <span class='g'>established: λ"+(w1+1)+" on links 1-2, converted at C, λ"+(w2+1)+" on link 3.</span>\n"+
+            "<span class='f'>  the converter relaxed continuity at the cost of an O-E-O stage at C.</span>");
+        return; }
+    }
+    draw(null);
+    say("  <span class='r'>blocked. no single wavelength is free on all three hops.</span>\n"+
+        "<span class='f'>  note every link still has spare capacity. that is the wavelength continuity\n"+
+        "  constraint: routing is not enough, you must also find one free colour throughout.</span>");
+  };
+  $("ox-conv").onclick=function(){conv=!conv;this.textContent="converter at C: "+(conv?"on":"off");
+    this.classList.toggle("on",conv);draw(null);say("");};
+  $("ox-rst").onclick=reset;
+  reset();
+})();
+
+/* LAB 27 RSVP */
+(function(){
+  var out=$("rv-out"),stage=$("rv-stage");if(!out)return;
+  var HOPS=["sender","R1","R2","R3","receiver"],CAP=[0,10,8,12,0];
+  var i=0,resv,failedAt=-1,log;
+  function reset(){i=0;failedAt=-1;resv=[0,0,0,0,0];log=[];draw();say();}
+  function ask(){return Math.max(1,Math.min(40,parseInt($("rv-ask").value)||6));}
+  var STEPS=[
+    "PATH from the sender, hop by hop downstream. each router records the previous hop and forwards it.",
+    "PATH reaches the receiver. it now knows the route and the sender's TSpec.",
+    "RESV leaves the receiver and travels back along the recorded path, carrying the RSpec.",
+    "admission control at each hop: is there capacity left for this class?",
+    "state installed, or the reservation rejected and an error returned."
+  ];
+  function draw(){
+    var W=560,H=120,n=HOPS.length,bw=76,gap=(W-40-n*bw)/(n-1),y=26;
+    var s="";
+    HOPS.forEach(function(nm,k){
+      var x=20+k*(bw+gap);
+      var active=(i>=1&&i<=2&&k<=Math.min(n-1,i*2))||false;
+      s+='<rect x="'+x+'" y="'+y+'" width="'+bw+'" height="32" fill="var(--white)" stroke="'+
+         (failedAt===k?C.red:C.ink)+'" stroke-width="1.5"/>'+
+         txt(x+bw/2,y+20,nm,{a:"middle",s:10,f:C.ink,w:"600",esc0:""});
+      if(CAP[k]){
+        var pct=CAP[k]?resv[k]/CAP[k]:0;
+        s+='<rect x="'+x+'" y="'+(y+38)+'" width="'+bw+'" height="9" fill="none" stroke="'+C.rule+'"/>'+
+           '<rect x="'+x+'" y="'+(y+38)+'" width="'+(bw*Math.min(1,pct)).toFixed(1)+'" height="9" fill="'+
+           (pct>1?C.red:C.green)+'" opacity=".55"/>'+
+           txt(x+bw/2,y+62,resv[k]+" / "+CAP[k]+" Mbit/s",{a:"middle",s:8,f:C.faint,esc0:""});
+      }
+      if(k<n-1){
+        var ax=x+bw,bx=x+bw+gap;
+        var dir=(i===1)?"down":(i>=3)?"up":null;
+        s+='<line x1="'+ax+'" y1="'+(y+16)+'" x2="'+bx+'" y2="'+(y+16)+'" stroke="'+C.rule+'" stroke-width="1.5"/>';
+        if(dir==="down") s+='<path d="M'+(bx-7)+' '+(y+12)+' L'+bx+' '+(y+16)+' L'+(bx-7)+' '+(y+20)+'" fill="none" stroke="'+C.blue+'" stroke-width="2"/>';
+        if(dir==="up") s+='<path d="M'+(ax+7)+' '+(y+12)+' L'+ax+' '+(y+16)+' L'+(ax+7)+' '+(y+20)+'" fill="none" stroke="'+C.green+'" stroke-width="2"/>';
+      }
+    });
+    s+=txt(20,H-6,i===0?"idle":(i<3?"PATH  →  downstream":"RESV  ←  upstream"),
+      {s:9,f:i<3?C.blue:C.green,esc0:""});
+    stage.innerHTML=svg(W,H,s);
+  }
+  function say(){
+    out.innerHTML="  step "+i+" of 5\n  "+(i===0?"press step. the sender advertises first, the receiver reserves.":STEPS[i-1])+"\n"+
+      "  "+"".padEnd(46,"-")+"\n"+log.map(function(l){return "  "+l;}).join("\n")+
+      (i>=5?"\n<span class='f'>  RSVP state is soft: it expires unless PATH and RESV keep refreshing it.\n"+
+            "  a router that reboots recovers at the next refresh, with no teardown message.</span>":"");
+  }
+  $("rv-step").onclick=function(){
+    if(i>=5){reset();return;}
+    i++;
+    var a=ask(),cls=$("rv-cls").value;
+    if(i===1) log.push("PATH sent downstream, TSpec = token bucket, "+a+" Mbit/s");
+    if(i===2) log.push("receiver has the path state, chooses RSpec = "+a+" Mbit/s "+(cls==="gs"?"Guaranteed":"Controlled load"));
+    if(i===3) log.push("RESV heads back upstream from the receiver");
+    if(i===4){
+      for(var k=3;k>=1;k--){
+        if(resv[k]+a<=CAP[k]){ resv[k]+=a; log.push("R"+k+": "+a+" admitted, "+resv[k]+"/"+CAP[k]+" now reserved"); }
+        else { failedAt=k; log.push("R"+k+": <span class='r'>refused, only "+(CAP[k]-resv[k])+" Mbit/s left</span>"); break; }
+      }
+    }
+    if(i===5){
+      if(failedAt>0) log.push("<span class='r'>reservation failed at R"+failedAt+"; an error returns to the receiver</span>");
+      else log.push("<span class='g'>end-to-end reservation established"+(cls==="gs"?" with a bounded delay":"")+"</span>");
+    }
+    draw();say();
+  };
+  $("rv-rst").onclick=reset;
+  reset();
+})();
+
+/* LAB 28 per-hop behaviour */
+(function(){
+  var out=$("ph-out"),stage=$("ph-stage");if(!out)return;
+  var t=0,timer=null,tot;
+  function reset(){t=0;tot={ef:[0,0],af:[0,0],be:[0,0]};stop();draw(null);}
+  function n(id,d){var v=parseInt($(id).value);return isNaN(v)?d:Math.max(0,v);}
+  function tick(){
+    t++;
+    var cap=Math.max(1,n("ph-cap",8)),off={ef:n("ph-ef",2),af:n("ph-af",5),be:n("ph-be",6)};
+    var left=cap,sent={};
+    /* EF: strict priority, but policed to a quarter of the link so it can never starve the rest */
+    var efCap=Math.max(1,Math.floor(cap/4));
+    sent.ef=Math.min(off.ef,efCap,left); left-=sent.ef;
+    var efPoliced=Math.max(0,off.ef-efCap);
+    /* AF then BE, weighted 2:1 over what remains */
+    var wAF=Math.min(off.af,Math.ceil(left*2/3)); sent.af=Math.min(off.af,wAF,left); left-=sent.af;
+    sent.be=Math.min(off.be,left); left-=sent.be;
+    ["ef","af","be"].forEach(function(k){tot[k][0]+=off[k];tot[k][1]+=sent[k];});
+    draw({off:off,sent:sent,cap:cap,efPoliced:efPoliced});
+  }
+  function draw(r){
+    var W=560,H=118,pad=54,barw=(W-pad-20)/3,y0=H-28;
+    var s='<line x1="'+pad+'" y1="'+y0+'" x2="'+(W-12)+'" y2="'+y0+'" stroke="'+C.ink+'" stroke-width="1.5"/>';
+    var cap=r?r.cap:Math.max(1,n("ph-cap",8));
+    var maxv=Math.max(cap,r?Math.max(r.off.ef,r.off.af,r.off.be):8);
+    ["ef","af","be"].forEach(function(k,i){
+      var x=pad+i*barw+barw*0.18,w=barw*0.28;
+      var o=r?r.off[k]:0,sv=r?r.sent[k]:0;
+      var ho=(o/maxv)*(y0-16),hs=(sv/maxv)*(y0-16);
+      s+='<rect x="'+x.toFixed(1)+'" y="'+(y0-ho).toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+ho.toFixed(1)+
+         '" fill="none" stroke="'+C.rule+'" stroke-width="1.5"/>'+
+         '<rect x="'+(x+w+4).toFixed(1)+'" y="'+(y0-hs).toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+hs.toFixed(1)+
+         '" fill="'+(k==="ef"?C.red:k==="af"?C.amber:C.blue)+'" opacity=".6"/>'+
+         txt(x+w,y0+13,k.toUpperCase(),{a:"middle",s:9,f:C.ink,w:"600",esc0:""});
+    });
+    s+=txt(6,20,"offered = outline",{s:8,f:C.faint,esc0:""})+txt(6,32,"forwarded = solid",{s:8,f:C.faint,esc0:""});
+    stage.innerHTML=svg(W,H,s);
+    if(!r){out.innerHTML="<span class='f'>  press tick. offered load is what arrives; the link carries only so much.</span>";return;}
+    function line(k,label){
+      var o=tot[k][0],sv=tot[k][1],d=o-sv;
+      return "  "+label.padEnd(6)+"offered "+String(o).padStart(4)+"   forwarded "+String(sv).padStart(4)+
+             "   dropped "+String(d).padStart(4)+"   "+(o?(100*d/o).toFixed(0):"0")+"% loss\n";
+    }
+    out.innerHTML=
+      "  tick "+t+"   link capacity "+r.cap+" units per tick\n  "+"".padEnd(46,"-")+"\n"+
+      line("ef","EF")+line("af","AF")+line("be","BE")+
+      (r.efPoliced?"  <span class='r'>EF over its policed share by "+r.efPoliced+
+        "; the excess is dropped at the edge, not queued.</span>\n":"")+
+      "<span class='f'>  EF is served first, which is why it must be policed. AF takes two thirds of what\n"+
+      "  is left, BE takes the remainder. no router here holds per-flow state.</span>";
+  }
+  function stop(){if(timer){clearInterval(timer);timer=null;$("ph-run").textContent="run";$("ph-run").classList.remove("on");}}
+  $("ph-step").onclick=tick;
+  $("ph-run").onclick=function(){if(timer)return stop();
+    this.textContent="pause";this.classList.add("on");timer=setInterval(tick,650);};
+  $("ph-rst").onclick=reset;
+  reset();
+})();
+
+/* LAB 29 three-colour marking (srTCM) */
+(function(){
+  var out=$("tc-out"),stage=$("tc-stage");if(!out)return;
+  var tc,te,t,timer,tally;
+  function n(id,d){var v=parseInt($(id).value);return isNaN(v)?d:Math.max(0,v);}
+  function reset(){t=0;tc=n("tc-cbs",8);te=n("tc-ebs",8);tally={green:0,yellow:0,red:0,bytes:0};stop();render(null);}
+  function step(){
+    t++;
+    var cir=n("tc-cir",4),cbs=n("tc-cbs",8),ebs=n("tc-ebs",8),size=n("tc-arr",6);
+    /* refill: CIR tokens per tick into C, overflow into E */
+    var add=cir, roomC=cbs-tc, toC=Math.min(add,roomC); tc+=toC; add-=toC;
+    te=Math.min(ebs,te+add);
+    var colour,why;
+    if(size<=tc){ tc-=size; colour="green"; why="within CBS: conforming"; }
+    else if(size<=te){ te-=size; colour="yellow"; why="over CIR but within EBS: excess, still forwarded"; }
+    else { colour="red"; why="beyond both buckets: violating"; }
+    tally[colour]++; if(colour!=="red"||$("tc-act").value==="remark") tally.bytes+=size;
+    render({colour:colour,why:why,size:size,cir:cir,cbs:cbs,ebs:ebs});
+  }
+  function render(r){
+    var cbs=n("tc-cbs",8),ebs=n("tc-ebs",8);
+    var W=560,H=96,bw=W-190;
+    function bar(y,label,val,max,col){
+      var w=max?Math.max(0,Math.min(1,val/max))*bw:0;
+      return '<rect x="150" y="'+y+'" width="'+bw+'" height="18" fill="none" stroke="'+C.ink+'" stroke-width="1.5"/>'+
+             '<rect x="150" y="'+y+'" width="'+w.toFixed(1)+'" height="18" fill="'+col+'" opacity=".45"/>'+
+             txt(144,y+13,label,{a:"end",s:9,f:C.ink,esc0:""})+
+             txt(150+bw+6,y+13,val.toFixed(0)+"/"+max,{s:8,f:C.faint,esc0:""});
+    }
+    var s=bar(16,"committed (C)",tc,cbs,C.green)+bar(48,"excess (E)",te,ebs,C.amber);
+    if(r){
+      var col=r.colour==="green"?C.green:r.colour==="yellow"?C.amber:C.red;
+      s+='<rect x="150" y="74" width="'+(r.size/Math.max(cbs,ebs,r.size)*bw).toFixed(1)+
+         '" height="14" fill="'+col+'" opacity=".8"/>'+txt(144,85,"packet "+r.size,{a:"end",s:9,f:col,esc0:""});
+    }
+    stage.innerHTML=svg(W,H,s);
+    if(!r){out.innerHTML="<span class='f'>  press packet. tokens refill at CIR into the committed bucket;\n  its overflow spills into the excess bucket.</span>";return;}
+    var act=$("tc-act").value;
+    out.innerHTML=
+      "  packet "+t+"   size "+r.size+"   CIR "+r.cir+"/tick\n"+
+      "  marked <span class='"+(r.colour==="green"?"g":"r")+"'>"+r.colour.toUpperCase()+"</span>   "+r.why+"\n"+
+      "  action  "+(r.colour==="red"?(act==="drop"?"<span class='r'>dropped at the edge</span>"
+                                                  :"forwarded with the highest drop precedence"):"forwarded")+"\n"+
+      "  "+"".padEnd(46,"-")+"\n"+
+      "  totals  green "+tally.green+"   yellow "+tally.yellow+"   red "+tally.red+"\n"+
+      "<span class='f'>  under congestion a router discards red first and green last, so a customer who\n"+
+      "  exceeds the contract degrades before one who stays inside it.</span>";
+  }
+  function stop(){if(timer){clearInterval(timer);timer=null;$("tc-run").textContent="run";$("tc-run").classList.remove("on");}}
+  $("tc-step").onclick=step;
+  $("tc-run").onclick=function(){if(timer)return stop();
+    this.textContent="pause";this.classList.add("on");timer=setInterval(step,600);};
+  $("tc-rst").onclick=reset;
+  ["tc-cbs","tc-ebs"].forEach(function(id){$(id).addEventListener("change",reset);});
+  reset();
+})();
+
+/* LAB 30 MPLS label operations */
+(function(){
+  var out=$("mp-out"),stage=$("mp-stage");if(!out)return;
+  var R=["CE1","PE1","P2","P3","PE2","CE2"],vpn=false,i=0;
+  function labels(){ return vpn?[[],[[17,71]],[[22,71]],[[35,71]],[[71]],[]]
+                              :[[],[[17]],[[22]],[[35]],[[]],[]]; }
+  var ACT=["","push","swap","swap","pop","deliver"];
+  function reset(){i=0;draw();say();}
+  function draw(){
+    var W=560,H=126,n=R.length,bw=72,gap=(W-30-n*bw)/(n-1),y=24;
+    var s="";
+    R.forEach(function(nm,k){
+      var here=(k===i);
+      s+='<rect x="'+(15+k*(bw+gap))+'" y="'+y+'" width="'+bw+'" height="30" fill="'+
+         (here?"var(--hl-yellow)":"var(--white)")+'" stroke="'+C.ink+'" stroke-width="1.5"/>'+
+         txt(15+k*(bw+gap)+bw/2,y+20,nm,{a:"middle",s:11,f:C.ink,w:"600",esc0:""})+
+         txt(15+k*(bw+gap)+bw/2,y+46,(k===0||k===n-1)?"customer":(k===1||k===n-2)?"LER":"LSR",
+             {a:"middle",s:8,f:C.faint,esc0:""});
+    });
+    var st=labels()[i]&&labels()[i][0]?labels()[i][0]:[];
+    var bx=15+i*(bw+gap)+bw/2-((st.length*30)/2);
+    st.forEach(function(L,j){
+      s+='<rect x="'+(bx+j*30)+'" y="'+(y+58)+'" width="26" height="18" fill="'+C.blue+'" opacity=".22" stroke="'+C.blue+'"/>'+
+         txt(bx+j*30+13,y+71,L,{a:"middle",s:9,f:C.ink,w:"700",esc0:""});
+    });
+    if(!st.length) s+=txt(15+i*(bw+gap)+bw/2,y+71,"IP only",{a:"middle",s:8,f:C.faint,esc0:""});
+    s+=txt(15,H-6,"label stack at this hop, outermost on the left",{s:8,f:C.faint,esc0:""});
+    stage.innerHTML=svg(W,H,s);
+  }
+  function say(){
+    var st=labels()[i]&&labels()[i][0]?labels()[i][0]:[];
+    /* built lazily: at hop 0 there is no previous stack to read */
+    function prevLabel(){
+      var p=labels()[i-1];
+      return (p&&p[0]&&p[0].length)?p[0][0]:"-";
+    }
+    var lines={};
+    lines[0]="a plain IP packet leaves the customer site. no label yet.";
+    lines[1]="the ingress LER classifies it into a forwarding equivalence class and PUSHES label "+(st[0]||"")+"."+
+      (vpn?" a second, inner label identifies the VPN and is never read in the core.":"");
+    lines[2]="the LSR looks up "+prevLabel()+" in its table, SWAPS it for "+(st[0]||"")+", forwards. it never reads the IP header.";
+    lines[3]="another swap. labels are locally significant: the same number elsewhere means something else entirely.";
+    lines[4]=vpn?"the egress POPS the transport label. the inner VPN label remains and tells PE2 which customer table to use."
+                :"penultimate hop popping: the last label is removed and ordinary IP forwarding resumes.";
+    lines[5]="delivered. in the core nothing inspected the customer address, which is why two customers may both use 10.0.0.0/8.";
+    out.innerHTML=
+      "  hop "+(i+1)+" of "+R.length+"   "+R[i]+"   operation: <span class='hi'>"+(ACT[i]||"none")+"</span>\n"+
+      "  stack: "+(st.length?st.join(" | "):"(empty)")+"\n"+
+      "  "+"".padEnd(46,"-")+"\n  "+lines[i]+"\n"+
+      (i===R.length-1?"<span class='f'>  forwarding was an exact match on a 20-bit label, not a longest-prefix search.\n"+
+        "  that was the original motive; traffic engineering and VPNs are why it survived.</span>":"");
+  }
+  $("mp-step").onclick=function(){i=(i+1)%R.length;draw();say();};
+  $("mp-rst").onclick=reset;
+  $("mp-plain").onclick=function(){vpn=false;$("mp-vpn").classList.remove("on");this.classList.add("on");reset();};
+  $("mp-vpn").onclick=function(){vpn=true;$("mp-plain").classList.remove("on");this.classList.add("on");reset();};
+  reset();
+})();
+
+/* LAB 31 recursive vs iterative, counted */
+(function(){
+  var out=$("dc-out"),stage=$("dc-stage");if(!out)return;
+  var i=0;
+  function plan(){
+    var name=($("dc-name").value||"www.example.com").trim().replace(/\.$/,"");
+    var p=name.split("."),tld=p[p.length-1],dom=p.slice(-2).join(".");
+    var mode=$("dc-cache").value;
+    var steps=[["stub → resolver","recursive query: give me the final answer for "+name,"stub"]];
+    if(mode==="warm") steps.push(["resolver","answer is cached and still inside its TTL","hit"]);
+    else{
+      if(mode==="cold") steps.push(["resolver → root","iterative: who serves "+name+"? root replies: ask the "+tld+" servers","iter"]);
+      steps.push(["resolver → "+tld,"iterative: "+tld+" replies with a referral to "+dom+"'s nameservers","iter"]);
+      steps.push(["resolver → "+dom,"iterative: authoritative answer, A record plus TTL","iter"]);
+      steps.push(["resolver","caches the answer and every referral, each for its own TTL","cache"]);
+    }
+    steps.push(["resolver → stub","final answer returned. one query, one answer, as far as the stub is concerned","stub"]);
+    return steps;
+  }
+  function draw(steps){
+    var W=560,H=118,yS=30,yR=64,yA=98,x0=40,x1=W-30;
+    var s='<line x1="'+x0+'" y1="18" x2="'+x0+'" y2="'+(H-8)+'" stroke="'+C.rule+'"/>'+
+          '<line x1="'+(W/2)+'" y1="18" x2="'+(W/2)+'" y2="'+(H-8)+'" stroke="'+C.rule+'"/>'+
+          '<line x1="'+x1+'" y1="18" x2="'+x1+'" y2="'+(H-8)+'" stroke="'+C.rule+'"/>'+
+          txt(x0,14,"stub",{a:"middle",s:9,f:C.ink,esc0:""})+
+          txt(W/2,14,"resolver",{a:"middle",s:9,f:C.ink,esc0:""})+
+          txt(W-8,14,"root / TLD / authoritative",{a:"end",s:9,f:C.ink,esc0:""});
+    var y=28;
+    steps.slice(0,i).forEach(function(st){
+      var a=st[2]==="stub"?[x0,W/2]:st[2]==="iter"?[W/2,x1]:null;
+      if(a) s+='<line x1="'+a[0]+'" y1="'+y+'" x2="'+a[1]+'" y2="'+y+'" stroke="'+
+        (st[2]==="stub"?C.blue:C.amber)+'" stroke-width="1.6"/>'+
+        '<path d="M'+(a[1]-6)+' '+(y-3)+' L'+a[1]+' '+y+' L'+(a[1]-6)+' '+(y+3)+'" fill="none" stroke="'+
+        (st[2]==="stub"?C.blue:C.amber)+'" stroke-width="1.6"/>';
+      else s+='<circle cx="'+(W/2)+'" cy="'+y+'" r="4" fill="'+C.green+'" opacity=".6"/>';
+      y+=Math.max(10,(H-40)/Math.max(1,steps.length));
+    });
+    stage.innerHTML=svg(W,H,s);
+  }
+  function say(steps){
+    var stub=steps.slice(0,i).filter(function(s){return s[2]==="stub";}).length;
+    var iter=steps.slice(0,i).filter(function(s){return s[2]==="iter";}).length;
+    out.innerHTML=steps.slice(0,i).map(function(s,k){
+      return (k===i-1?"<span class='hi'>":"<span class='f'>")+"  "+(k+1)+". ["+s[0]+"]</span>\n     "+s[1];
+    }).join("\n")+
+    (i?"\n  "+"".padEnd(46,"-")+"\n  stub messages "+stub+"   resolver iterative queries "+iter:"") +
+    (i>=steps.length?"\n<span class='f'>  the stub always sends one query. the work, and the count, live in the resolver.\n"+
+      "  that asymmetry is the whole difference between recursive and iterative.</span>":
+      "\n<span class='f'>  press step.</span>");
+  }
+  function go(){var s=plan();if(i<s.length)i++;draw(s);say(s);}
+  $("dc-step").onclick=go;
+  $("dc-rst").onclick=function(){i=0;var s=plan();draw(s);say(s);};
+  ["dc-name","dc-cache"].forEach(function(id){$(id).addEventListener("change",function(){i=0;var s=plan();draw(s);say(s);});});
+  $("dc-rst").click();
+})();
+
+/* LAB 32 Nagle vs TCP_NODELAY */
+(function(){
+  var out=$("ng-out"),stage=$("ng-stage");if(!out)return;
+  var A=null,B=null,maxT=1,playT=0,timer=null;
+  function num(id,d){var v=parseInt($(id).value);return isNaN(v)?d:Math.max(0,v);}
+
+  /* event driven: the clock only moves to the next character or the next ACK,
+     so an acknowledgement landing between two keystrokes is never stepped over. */
+  function simulate(nagle){
+    var msg=($("ng-msg").value||"Network Programming"),gap=num("ng-gap",250),
+        rtt=num("ng-rtt",600),mss=Math.max(1,num("ng-mss",8));
+    var n=msg.length,segs=[],buf="",outstanding=false,ackAt=0,t=0,idx=0,guard=0;
+    while((idx<n||buf.length)&&guard++<10000){
+      while(idx<n&&idx*gap<=t){ buf+=msg[idx]; idx++; }
+      if(outstanding&&t>=ackAt) outstanding=false;
+      var may=!nagle||!outstanding||buf.length>=mss;
+      if(may&&buf.length){
+        var take=buf.slice(0,mss);
+        segs.push({t:t,data:take,arrive:t+rtt/2,ack:t+rtt});
+        buf=buf.slice(take.length); outstanding=true; ackAt=t+rtt;
+        continue;
+      }
+      var nextChar=idx<n?idx*gap:Infinity, nextAck=outstanding?ackAt:Infinity;
+      var ne=Math.min(nextChar,nextAck);
+      if(!isFinite(ne)) break;
+      t=ne;
+    }
+    return {segs:segs,total:segs.length?segs[segs.length-1].ack:0,chars:n,rtt:rtt,gap:gap};
+  }
+
+  var GUT=54, PW=272, SX=34, RX=PW-18, TOP=36, BOT=18, HH=430, W=GUT+2*PW+10;
+  function yOf(t){ return TOP+(t/maxT)*(HH-TOP-BOT); }
+
+  function panel(ox,r,col,title,now){
+    var s=txt(ox+PW/2,15,title,{a:"middle",s:10,f:"var(--ink)",w:"600",esc0:""});
+    var lastLabelY=-99;   /* thin the labels out when segments crowd together */
+    s+='<line x1="'+(ox+SX)+'" y1="'+(TOP-9)+'" x2="'+(ox+SX)+'" y2="'+(HH-5)+'" stroke="var(--rule)" stroke-width="1.5"/>'+
+       '<line x1="'+(ox+RX)+'" y1="'+(TOP-9)+'" x2="'+(ox+RX)+'" y2="'+(HH-5)+'" stroke="var(--rule)" stroke-width="1.5"/>'+
+       txt(ox+SX,TOP-14,"client",{a:"middle",s:8,f:"var(--ink-soft)",esc0:""})+
+       txt(ox+RX,TOP-14,"server",{a:"middle",s:8,f:"var(--ink-soft)",esc0:""});
+    r.segs.forEach(function(sg){
+      if(sg.t>now) return;
+      var y0=yOf(sg.t);
+      var fracD=Math.min(1,(now-sg.t)/(sg.arrive-sg.t));
+      var xE=ox+SX+(RX-SX)*fracD, yE=yOf(sg.t+(sg.arrive-sg.t)*fracD);
+      s+='<line x1="'+(ox+SX)+'" y1="'+y0.toFixed(1)+'" x2="'+xE.toFixed(1)+'" y2="'+yE.toFixed(1)+
+         '" stroke="'+col+'" stroke-width="1.8"/>';
+      if(fracD>=1)
+        s+='<path d="M'+(ox+RX-6)+' '+(yE-3.5).toFixed(1)+' L'+(ox+RX)+' '+yE.toFixed(1)+' L'+(ox+RX-6)+' '+(yE+3.5).toFixed(1)+
+           '" fill="none" stroke="'+col+'" stroke-width="1.6"/>';
+      else
+        s+='<circle cx="'+xE.toFixed(1)+'" cy="'+yE.toFixed(1)+'" r="3.2" fill="'+col+'"/>';
+      if(y0-lastLabelY>=11){
+        s+=txt(ox+SX+8,y0-4,'"'+sg.data.replace(/ /g,"\u2423")+'"',{s:9,f:col,w:"600",esc0:""});
+        lastLabelY=y0;
+      }
+      if(now>=sg.arrive){
+        var fracA=Math.min(1,(now-sg.arrive)/(sg.ack-sg.arrive));
+        var xA=ox+RX-(RX-SX)*fracA, yA=yOf(sg.arrive+(sg.ack-sg.arrive)*fracA);
+        s+='<line x1="'+(ox+RX)+'" y1="'+yOf(sg.arrive).toFixed(1)+'" x2="'+xA.toFixed(1)+'" y2="'+yA.toFixed(1)+
+           '" stroke="var(--ink-faint)" stroke-width="1.2" stroke-dasharray="4 3"/>';
+        if(fracA>=1)
+          s+='<path d="M'+(ox+SX+6)+' '+(yA-3.5).toFixed(1)+' L'+(ox+SX)+' '+yA.toFixed(1)+' L'+(ox+SX+6)+' '+(yA+3.5).toFixed(1)+
+             '" fill="none" stroke="var(--ink-faint)" stroke-width="1.2"/>'+
+             (r.segs.length<=14?txt(ox+SX+8,yA+10,"ack",{s:7,f:"var(--ink-faint)",esc0:""}):"");
+      }
+    });
+    return s;
+  }
+
+  function draw(now){
+    if(!A||!B){stage.innerHTML="";return;}
+    var s="";
+    var stepMs=Math.max(250,Math.round(maxT/9/250)*250);
+    for(var tm=0;tm<=maxT+1;tm+=stepMs){
+      var y=yOf(Math.min(tm,maxT));
+      s+='<line x1="'+GUT+'" y1="'+y.toFixed(1)+'" x2="'+(W-6)+'" y2="'+y.toFixed(1)+
+         '" stroke="var(--rule)" stroke-width="0.6" opacity=".5"/>'+
+         txt(GUT-7,y+3,tm,{a:"end",s:8,f:"var(--ink-faint)",esc0:""});
+    }
+    s+=txt(GUT-7,TOP-14,"ms",{a:"end",s:8,f:"var(--ink-faint)",esc0:""});
+    s+=panel(GUT,B,"var(--pen-blue)","TCP_NODELAY \u2014 Nagle off",now);
+    s+=panel(GUT+PW+8,A,"var(--pen-red)","Nagle on",now);
+    s+='<line x1="'+(GUT+PW+4)+'" y1="8" x2="'+(GUT+PW+4)+'" y2="'+(HH-3)+'" stroke="var(--ink)" stroke-width="1.5"/>';
+    if(now<maxT)
+      s+='<line x1="'+GUT+'" y1="'+yOf(now).toFixed(1)+'" x2="'+(W-6)+'" y2="'+yOf(now).toFixed(1)+
+         '" stroke="var(--pen-green)" stroke-width="1.2" stroke-dasharray="2 3"/>';
+    stage.innerHTML='<svg viewBox="0 0 '+W+' '+HH+'" style="border:1.5px solid var(--ink);background:var(--white)">'+s+'</svg>';
+  }
+
+  function report(now){
+    function list(r){
+      var rows=r.segs.filter(function(s){return s.t<=now;});
+      if(!rows.length) return "    <span class='f'>(nothing sent yet)</span>";
+      return rows.map(function(s){
+        return "    t="+String(s.t).padStart(5)+"  send \""+s.data+"\""+
+               (s.ack<=now?"   ack at "+s.ack:"   <span class='f'>in flight</span>");
+      }).join("\n");
+    }
+    var sA=A.segs.filter(function(s){return s.t<=now;}).length,
+        sB=B.segs.filter(function(s){return s.t<=now;}).length;
+    var done=now>=maxT;
+    out.innerHTML=
+      "  message \""+esc($("ng-msg").value)+"\"   "+B.chars+" characters, one every "+B.gap+
+        " ms, RTT "+B.rtt+" ms\n"+
+      "  clock <span class='hi'>"+Math.round(now)+" ms</span> of "+maxT+"\n"+
+      "  "+"".padEnd(56,"-")+"\n"+
+      "  <span class='hi'>TCP_NODELAY</span>  "+sB+" of "+B.segs.length+" segments"+
+        (now>=B.total?"   finished at "+B.total+" ms":"")+"\n"+list(B)+"\n\n"+
+      "  <span class='hi'>Nagle</span>        "+sA+" of "+A.segs.length+" segments"+
+        (now>=A.total?"   finished at "+A.total+" ms":"")+"\n"+list(A)+
+      (done?"\n  "+"".padEnd(56,"-")+"\n"+
+        "  packets saved  <span class='g'>"+(B.segs.length-A.segs.length)+"</span>   ("+
+          (B.segs.length?Math.round(100*(B.segs.length-A.segs.length)/B.segs.length):0)+"% fewer)\n"+
+        "  time cost      "+(A.total-B.total>0?"<span class='r'>+"+(A.total-B.total)+" ms</span>"
+                                              :"<span class='g'>"+(A.total-B.total)+" ms</span>")+"\n"+
+        "<span class='f'>  Nagle sends the first character at once, then holds anything small until the\n"+
+        "  outstanding data is acknowledged. it is self-clocking: raise the RTT and it\n"+
+        "  coalesces harder; lower it and the two panels converge.</span>":"");
+  }
+
+  function build(){ A=simulate(true); B=simulate(false);
+    maxT=Math.max(A.total,B.total,1); playT=0; draw(0); report(0); }
+  function stop(){ if(timer){clearInterval(timer);timer=null;}
+    $("ng-run").innerHTML="simulate &#9654;"; $("ng-run").classList.remove("on"); }
+  function play(){
+    if(timer){ stop(); return; }
+    if(playT>=maxT) build();
+    $("ng-run").textContent="pause"; $("ng-run").classList.add("on");
+    timer=setInterval(function(){
+      var sp=parseInt($("ng-sp").value)||8;
+      playT+=maxT/(400/sp);
+      if(playT>=maxT){ playT=maxT; draw(playT); report(playT); stop(); return; }
+      draw(playT); report(playT);
+    },40);
+  }
+  $("ng-run").onclick=play;
+  $("ng-skip").onclick=function(){ stop(); if(!A)build(); playT=maxT; draw(playT); report(playT); };
+  $("ng-rst").onclick=function(){ stop(); $("ng-msg").value="Network Programming";
+    $("ng-gap").value=250; $("ng-rtt").value=600; $("ng-mss").value=8; build(); };
+  ["ng-msg","ng-gap","ng-rtt","ng-mss"].forEach(function(id){
+    $(id).addEventListener("change",function(){stop();build();}); });
+  build();
+})();
+
+/* LAB 33 standalone vs inetd */
+(function(){
+  var out=$("in-out"),stage=$("in-stage");if(!out)return;
+  var SERVICES=["ftp","telnet","tftp","finger","daytime","echo"];
+  var conns,forks,log;
+  function reset(){conns=[];forks=0;log=[];draw();say("");}
+  function draw(){
+    var W=560,H=150,half=W/2;
+    var s='<line x1="'+half+'" y1="8" x2="'+half+'" y2="'+(H-6)+'" stroke="'+C.ink+'" stroke-width="1.5"/>'+
+          txt(half/2,16,"standalone daemons",{a:"middle",s:9,f:C.ink,w:"600",esc0:""})+
+          txt(half+half/2,16,"inetd",{a:"middle",s:9,f:C.ink,w:"600",esc0:""});
+    SERVICES.forEach(function(sv,k){
+      var y=28+k*17;
+      s+='<rect x="14" y="'+y+'" width="70" height="14" fill="'+C.red+'" opacity=".18" stroke="'+C.red+'"/>'+
+         txt(49,y+10,sv+"d",{a:"middle",s:8,f:C.ink,esc0:""})+
+         txt(92,y+10,"idle, resident",{s:8,f:C.faint,esc0:""});
+      s+='<rect x="'+(half+14)+'" y="'+y+'" width="70" height="14" fill="none" stroke="'+C.rule+'"/>'+
+         txt(half+49,y+10,":"+sv,{a:"middle",s:8,f:C.faint,esc0:""});
+    });
+    s+='<rect x="'+(half+100)+'" y="28" width="76" height="'+(SERVICES.length*17-4)+'" fill="'+C.green+
+       '" opacity=".16" stroke="'+C.green+'"/>'+
+       txt(half+138,52,"inetd",{a:"middle",s:10,f:C.ink,w:"700",esc0:""})+
+       txt(half+138,66,"select() over",{a:"middle",s:8,f:C.faint,esc0:""})+
+       txt(half+138,77,"all sockets",{a:"middle",s:8,f:C.faint,esc0:""});
+    conns.forEach(function(c,k){
+      var y=28+k*17;
+      s+='<rect x="'+(half+100)+'" y="'+(28+SERVICES.length*17+4)+'" width="0" height="0"/>';
+    });
+    if(conns.length){
+      conns.forEach(function(c,k){
+        s+='<rect x="'+(half+14+k*30)+'" y="'+(H-30)+'" width="26" height="16" fill="'+C.green+'" opacity=".3" stroke="'+C.green+'"/>'+
+           txt(half+27+k*30,H-19,c,{a:"middle",s:7,f:C.ink,esc0:""});
+      });
+      s+=txt(half+14,H-36,"forked children",{s:8,f:C.faint,esc0:""});
+    }
+    s+=txt(14,H-14,"6 processes always resident",{s:8,f:C.red,esc0:""});
+    stage.innerHTML=svg(W,H,s);
+  }
+  function say(m){
+    var memStand=SERVICES.length*2, memInetd=2+conns.length*2;
+    out.innerHTML=
+      "  standalone   processes "+SERVICES.length+"   memory ~"+memStand+" MB   (resident whether used or not)\n"+
+      "  inetd        processes "+(1+conns.length)+"   memory ~"+memInetd+" MB   forks so far "+forks+"\n"+
+      "  "+"".padEnd(50,"-")+"\n"+
+      (log.length?log.map(function(l){return "  "+l;}).join("\n")+"\n":"")+
+      (m||"<span class='f'>  press connection arrives. watch what inetd does that a standalone daemon does not.</span>");
+  }
+  $("in-conn").onclick=function(){
+    var sv=SERVICES[Math.floor(Math.random()*SERVICES.length)];
+    forks++; conns.push(sv);
+    log=["<span class='hi'>connection to :"+sv+"</span>",
+         "1. select() wakes: the "+sv+" socket is readable",
+         "2. accept() returns a connected socket",
+         "3. fork() -> child "+(1000+forks),
+         "4. dup2(sock,0); dup2(sock,1); dup2(sock,2); close the rest",
+         "5. exec(\""+sv+"d\")  <span class='f'>the service now reads stdin and writes stdout;</span>",
+         "   <span class='f'>it contains no socket code at all</span>"];
+    if(conns.length>6){conns.shift();}
+    draw();say("");
+  };
+  $("in-close").onclick=function(){
+    if(!conns.length){say("<span class='f'>  nothing to close.</span>");return;}
+    var sv=conns.pop();
+    log=["child for :"+sv+" exits","inetd returns to select(); the listening socket stays open",
+         "<span class='f'>a nowait service forks per connection, so many run in parallel.</span>",
+         "<span class='f'>a wait service would have stopped inetd selecting on that socket until now.</span>"];
+    draw();say("");
+  };
+  $("in-rst").onclick=reset;
+  reset();
+})();
+
 })();
 </script>
 </body>
