@@ -14,7 +14,7 @@
   --paper:#edeef0; --paper-2:#f6f7f8; --white:#fff;
   --grid:#dcdfe4; --grid-major:#c9ced6;
   --ink:#15181e; --ink-soft:#4a5261; --ink-faint:#616874;
-  --pen-blue:#1b4fd8; --pen-red:#cf2233; --pen-green:#1f7a4d; --pen-amber:#b5730a;
+  --pen-blue:#1b4fd8; --pen-red:#cf2233; --pen-green:#1f7a4d; --pen-amber:#8f5906;
   --hl-cyan:#25dcc9; --hl-yellow:#ffe94a; --hl-lime:#9ce84f; --hl-orange:#ff8c3d; --hl-magenta:#f52fbb;
   --rule:#c2c7d0;
   --code-bg:#e6e9ee;
@@ -109,6 +109,69 @@ pre code{background:none;padding:0;font-size:inherit}
 
 .prog i{display:block;height:100%;width:0;background:var(--pen-red)}
 
+/* ---------- chart labels: a halo so text never disappears into a plot ---------- */
+.lab svg text{paint-order:stroke;stroke:var(--white);stroke-width:3px;stroke-linejoin:round;
+  stroke-linecap:round}
+
+.lab svg text.plain{stroke:none}
+
+/* ---------- chapter view: one part at a time ---------- */
+html[data-view="chapter"] .part{display:none}
+
+html[data-view="chapter"] .part.on{display:block}
+
+html[data-view="chapter"] .masthead{display:none}
+
+html[data-view="chapter"] .part{margin-top:26px;border-top:none;padding-top:8px}
+
+/* the chapter footer: previous / next, only in chapter view */
+.chapnav{display:none;margin:44px 0 0;border-top:2.5px solid var(--ink);padding-top:14px;
+  gap:10px;align-items:stretch;flex-wrap:wrap}
+
+html[data-view="chapter"] .chapnav{display:flex}
+
+.chapnav a{flex:1 1 14rem;display:block;text-decoration:none;color:var(--ink);
+  border:1.5px solid var(--ink);background:var(--white);padding:9px 12px;
+  box-shadow:var(--shadow-sm,0 1px 0 rgba(21,24,30,.14))}
+
+.chapnav a:hover{background:var(--hl-yellow)}
+
+.chapnav a .dir{display:block;font-family:var(--f-mono);font-size:9.5px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--pen-red);margin-bottom:3px}
+
+.chapnav a .ttl{font-family:var(--f-display);font-weight:600;font-size:15px}
+
+.chapnav a.next{text-align:right}
+
+.chapnav .spacer{flex:1 1 14rem}
+
+/* in-page contents card at the head of each chapter */
+.chaptoc{display:none;border:1.5px dashed var(--ink);background:var(--paper-2);
+  padding:11px 14px;margin:14px 0 4px;max-width:70ch}
+
+html[data-view="chapter"] .chaptoc{display:block}
+
+.chaptoc .k{font-family:var(--f-mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--ink-soft);display:block;margin-bottom:6px}
+
+.chaptoc ol{margin:0;padding-left:0;list-style:none;columns:2;column-gap:22px}
+
+@media(max-width:640px){.chaptoc ol{columns:1}}
+
+.chaptoc li{margin:0 0 3px;break-inside:avoid}
+
+.chaptoc a{font-family:var(--f-mono);font-size:11.5px;text-decoration:none;color:var(--ink)}
+
+.chaptoc a:hover{background:var(--hl-yellow)}
+
+.chaptoc a .n{color:var(--pen-red);margin-right:6px}
+
+@media print{
+  html[data-view="chapter"] .part{display:block!important;margin-top:0;border-top:2.5px solid var(--ink)}
+  html[data-view="chapter"] .masthead{display:block!important}
+  .chapnav,.chaptoc{display:none!important}
+}
+
 /* ---------- lab controls: one labelled field per column ---------- */
 .ctrl{display:flex;flex-wrap:wrap;gap:13px 16px;align-items:flex-end;margin-bottom:14px}
 
@@ -165,6 +228,16 @@ html[data-theme="dark"] .out .hi,
 html[data-theme="dark"] mark{color:var(--hl-ink)}
 html[data-theme="dark"] .idxitem>a:hover b{color:var(--pen-red)}
 html[data-theme="dark"] .hexgrid .hb{color:var(--hl-ink)}
+
+/* labs set highlighter backgrounds inline; those keep dark text in dark mode */
+html[data-theme="dark"] [style*="background:var(--pen-"]{color:var(--hl-ink)!important}
+
+html[data-theme="dark"] [style*="background:var(--hl-"],
+html[data-theme="dark"] [style*="background: var(--hl-"]{color:var(--hl-ink)}
+
+/* and the paler panel fills need the ordinary ink, not a light-mode assumption */
+html[data-theme="dark"] [style*="background:var(--white)"],
+html[data-theme="dark"] [style*="background:var(--panel-bg)"]{color:var(--ink)}
 html[data-theme="dark"] .hexgrid .hb[style*="transparent"]{color:var(--ink)}
 /* inverted chips read as ink-on-paper in light, so flip them in dark */
 html[data-theme="dark"] .chip[aria-pressed="true"],
@@ -208,6 +281,12 @@ html[data-theme="dark"] .themetog .tt-sun{display:none}
 html[data-theme="dark"] .themetog .tt-moon{display:block}
 /* width control: only meaningful when the viewport is wider than the standard column */
 .widthtog{display:none}
+
+.viewtog .vt-scroll{display:none}
+
+html[data-view="scroll"] .viewtog .vt-chap{display:none}
+
+html[data-view="scroll"] .viewtog .vt-scroll{display:block}
 .widthtog .wt-std{display:none}
 html[data-width="wide"] .widthtog .wt-wide{display:none}
 html[data-width="wide"] .widthtog .wt-std{display:block}
@@ -389,7 +468,37 @@ details.drill > summary{cursor:pointer;list-style:none;padding:9px 14px;font-fam
 details.drill > summary::-webkit-details-marker{display:none}
 details.drill > summary::before{content:"[+] ";color:var(--pen-red)}
 details.drill[open] > summary::before{content:"[−] "}
-details.drill .in{padding:6px 14px 12px}
+details.drill .in,details.drill .body{padding:6px 14px 12px}
+
+details.drill .qa{margin:0 0 2px}
+
+details.drill .qa+.qa{margin-top:12px}
+
+details.drill .qa .q{font-weight:600;margin:10px 0 3px;font-size:14.5px}
+
+details.drill .qa .a{color:var(--ink-soft);font-size:14px;margin:0}
+
+/* ---------- collapsible derivations: the algebra, opt-in ---------- */
+details.deriv{border:1.5px solid var(--pen-blue);background:var(--white);margin:20px 0;
+  max-width:70ch;box-shadow:var(--shadow)}
+
+details.deriv>summary{cursor:pointer;list-style:none;padding:8px 14px;font-family:var(--f-mono);
+  font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--pen-blue);
+  background:rgba(27,79,216,.06);border-bottom:1.5px solid var(--pen-blue)}
+
+details.deriv>summary::-webkit-details-marker{display:none}
+
+details.deriv>summary::before{content:"[+] "}
+
+details.deriv[open]>summary::before{content:"[\2212] "}
+
+details.deriv .body{padding:10px 14px 4px}
+
+details.deriv .body p{font-size:14.5px}
+
+details.deriv pre{margin:10px 0;box-shadow:none}
+
+@media print{details.deriv>summary::before{content:""}}
 .q{font-weight:600;margin:12px 0 3px;font-size:14.5px}
 .a{color:var(--ink-soft);font-size:14px;margin:0}
 
@@ -451,6 +560,13 @@ footer{margin-top:60px;border-top:2.5px solid var(--ink);padding:22px 0 10px;col
 </div>
 
 <div class="tools" role="group" aria-label="Page appearance">
+  <button class="tool viewtog" id="viewtog" type="button" aria-pressed="false" title="Switch between chapter view and one continuous page">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <g class="vt-chap"><rect x="3.5" y="4" width="17" height="16" rx="1.5"/><path d="M3.5 8.5h17M8.5 4v16"/></g>
+      <g class="vt-scroll"><path d="M6 3.2h12M6 8h12M6 12.8h12M6 17.6h12M6 21.6h12"/></g>
+    </svg>
+    <span class="skip" id="vt-sr">layout</span>
+  </button>
   <button class="tool widthtog" id="widthtog" type="button" aria-pressed="false" title="Switch between standard and wide layout">
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <g class="wt-wide"><path d="M3 12h18"/><path d="M7 8l-4 4 4 4"/><path d="M17 8l4 4-4 4"/></g>
@@ -476,7 +592,7 @@ footer{margin-top:60px;border-top:2.5px solid var(--ink);padding:22px 0 10px;col
   <span class="stamp">The complete computer networking guide</span>
   <h1 class="title">Read the <em>bytes</em>.<br>Everything else is commentary.</h1>
   <p class="sub">Protocols are not vocabulary to be memorised. They are byte layouts with rules attached, and almost every rule exists because somebody hit a wall. This notebook keeps the layout on the left and the reason on the right.</p>
-  <p class="sub">Thirty-three labs are wired into the text. Where a thing is a state machine, you can step it. Where a thing is arithmetic, you can run it. The capture decoder in Part 10 is the one to come back to.</p>
+  <p class="sub">Forty-seven labs are wired into the text. Where a thing is a state machine, you can step it. Where a thing is arithmetic, you can run it. The capture decoder in Part 10 is the one to come back to.</p>
 </header>
 
 <!-- ================= PART 00 ================= -->
@@ -2367,16 +2483,1012 @@ server:   now has the whole request, replies</code></pre>
 <!-- ================= PART 08 ================= -->
 <div class="part" id="p8">
   <div class="part-tag"><span class="part-num">PART 08</span><h2>Wireless and cellular</h2></div>
-  <p class="part-sub">The shared medium that behaves nothing like a wire.</p>
+  <p class="part-sub">The shared medium that behaves nothing like a wire. Starts from the arithmetic, ends at the standards.</p>
 
 <div class="page">
 <div class="margin">
+  <p class="scrawl">3 dB doubles. 10 dB is ten times. everything else is arithmetic.</p>
+  <p class="scrawl red">the average SNR is not the number that matters. the tail is.</p>
+  <p class="scrawl green">delay spread limits bandwidth. doppler limits time. duals of each other.</p>
+  <p class="scrawl">QAM packs points closer. MFSK spreads them apart. opposite bargains.</p>
+  <p class="scrawl red">OFDM exists because equalising a wide channel got too expensive.</p>
   <p class="scrawl">wifi = contention. cellular = scheduled. that's the whole argument.</p>
 </div>
 <div>
 
+<section class="topic" id="t-wmath">
+  <h3><span class="sn">8.1</span> The maths you actually need</h3>
+
+  <div class="callout"><span class="k">In one line</span>
+  <p>Four tools carry the whole subject: decibels so that multiplication becomes addition, complex baseband so that a radio wave becomes a number, probability so that a fading channel becomes a distribution, and Shannon so that a bandwidth becomes a bit rate.</p></div>
+
+  <p>Everything up to this point in the notebook has been countable. A packet either arrived or it did not; a checksum either matched or it did not. Radio is the first place where the honest answer is a probability, and where the quantities span so many orders of magnitude that ordinary arithmetic stops being readable. This section is the smallest set of tools that makes the rest of the part legible. If you already have them, skim and move on.</p>
+
+  <h4>Decibels, and why every radio number is logarithmic</h4>
+  <p>A transmitter emits a watt. A receiver a few kilometres away might recover a hundredth of a picowatt. Writing those on the same axis is hopeless, and the losses between them <em>multiply</em>: half the power through one obstacle, a tenth through the next. The decibel converts that multiplication into addition.</p>
+
+  <pre><code>power ratio in dB   = 10 · log10(P2 / P1)
+amplitude ratio     = 20 · log10(A2 / A1)     ← because power ∝ amplitude²
+
+dBm = 10 · log10(P / 1 mW)     an absolute level, not a ratio
+dBW = dBm − 30
+dBi = antenna gain against an isotropic radiator</code></pre>
+
+  <p>Three values are worth memorising because they turn most link arithmetic into mental arithmetic: <strong>3 dB is a factor of two</strong>, <strong>10 dB is a factor of ten</strong>, and <strong>20 dB is a factor of a hundred</strong>. A 6 dB gain is therefore four times the power, and −30 dB is a thousandth.</p>
+
+  <div class="callout amber"><span class="k">The mistake that survives into professional work</span>
+  <p>dB is a <em>ratio</em>; dBm is a <em>level</em>. You may add dB to dBm — "20 dBm of transmit power plus 6 dBi of antenna gain gives 26 dBm of EIRP" — but adding two dBm values is meaningless, because you would be multiplying two powers together. If a calculation ever produces dBm², something has gone wrong upstream.</p></div>
+
+  <div class="lab" role="group" aria-labelledby="d-db-ttl" id="d-db">
+    <div class="lab-hd"><span class="lab-ttl" id="d-db-ttl">Lab 32 · decibel workbench</span>
+      <span><button class="b" id="db-rst">reset</button></span></div>
+    <div class="lab-bd">
+      <div class="ctrl">
+        <div class="fld"><label class="lbl" for="db-lin">linear ratio</label><input class="t" id="db-lin" type="number" value="2" step="any"></div>
+        <div class="fld"><label class="lbl" for="db-db">decibels</label><input class="t" id="db-db" type="number" value="3.01" step="any"></div>
+        <div class="fld"><label class="lbl" for="db-mw">power (mW)</label><input class="t" id="db-mw" type="number" value="100" step="any"></div>
+      </div>
+      <p class="mono" style="color:var(--ink-soft);font-size:11px;margin:0 0 8px">a chain of gains and losses, one per line, in dB. negative is a loss.</p>
+      <div class="ctrl">
+        <div class="fld" style="max-width:none;flex:1 1 20rem">
+          <label class="lbl" for="db-chain">chain from a 20 dBm transmitter</label>
+          <input class="t" id="db-chain" value="6, -2, -98, 12, -1">
+        </div>
+      </div>
+      <div class="out" id="db-out" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <h4>Complex baseband, or how a wave becomes a number</h4>
+  <p>A transmitted radio signal is a sinusoid at a carrier frequency whose amplitude and phase carry the information. Working with the carrier explicitly is miserable: at 2.4 GHz you would be simulating 2.4 billion oscillations a second to say something about a symbol lasting a microsecond. The carrier contains no information, so we strip it.</p>
+
+  <p>Write the passband signal as a carrier modulated by a slowly varying amplitude <em>a(t)</em> and phase <em>φ(t)</em>. Those two real quantities are exactly a single complex number, and that number is the <strong>complex baseband</strong> or <em>equivalent lowpass</em> representation. Its real part is conventionally called <strong>I</strong> (in-phase) and its imaginary part <strong>Q</strong> (quadrature).</p>
+
+  <pre><code>passband   s(t) = a(t) · cos( 2πf_c t + φ(t) )
+baseband   x(t) = a(t) · e^( j φ(t) )  =  I(t) + j·Q(t)
+
+|x|  is the envelope        arg(x)  is the phase
+a constellation diagram is just a plot of x on the complex plane</code></pre>
+
+  <p>This is why modulation schemes are drawn as constellations, why a channel that shifts phase is written as multiplication by a complex number, and why adding two multipath arrivals is complex addition — which is precisely how a deep fade happens, two numbers of similar magnitude and opposite phase summing to nearly zero.</p>
+
+  <details class="deriv"><summary>the algebra: why the two forms are equivalent</summary><div class="body">
+    <p>Expand the passband form with the angle-addition identity:</p>
+    <pre><code>a·cos(2πf_c t + φ) = a·cos φ · cos(2πf_c t) − a·sin φ · sin(2πf_c t)
+                   =    I    · cos(2πf_c t) −    Q    · sin(2πf_c t)</code></pre>
+    <p>So the pair (I, Q) determines the passband signal completely, given the carrier. Equivalently <code>s(t) = Re{ x(t) · e^(j2πf_c t) }</code> with <code>x = I + jQ</code>. Nothing is lost and the carrier never has to be simulated. The receiver recovers I and Q by multiplying by <code>cos</code> and <code>−sin</code> respectively and low-pass filtering, which is what a quadrature demodulator is.</p>
+  </div></details>
+
+  <h4>Random variables, because the channel is not a number</h4>
+  <p>A wired link has a loss. A radio link has a <em>distribution</em> of losses, because the receiver moves, the scatterers move, and the arrivals add with phases you cannot know. Three ideas carry the rest of the part.</p>
+
+  <div class="tw"><table>
+    <tr><th>Idea</th><th>Meaning here</th></tr>
+    <tr><td>Probability density</td><td>How likely each received power is. The channel is described by a shape, not a value.</td></tr>
+    <tr><td>Expectation, E[·]</td><td>The long-run average. Useful for throughput, useless for reliability.</td></tr>
+    <tr><td>Outage probability</td><td>P(received SNR &lt; what I need). This, not the average, is what a user experiences as a dropped call.</td></tr>
+  </table></div>
+
+  <div class="callout blue"><span class="k">Why the average is the wrong number</span>
+  <p>A link whose SNR averages 20 dB sounds excellent. If that average comes from a channel that sits at 25 dB most of the time and collapses below 5 dB for two percent of it, and your modulation needs 10 dB, then two percent of your speech frames are gone and the call is unusable. Wireless design is almost always about the tail of the distribution, which is why <em>outage</em> and <em>fade margin</em> appear everywhere and plain averages appear rarely.</p></div>
+
+  <h4>Shannon, the ceiling on everything</h4>
+  <pre><code>C = B · log2( 1 + S/N )      bits per second</code></pre>
+  <p>Bandwidth buys capacity linearly; signal-to-noise ratio buys it only logarithmically. Doubling your bandwidth doubles the ceiling; doubling your power adds about one bit per second per hertz at high SNR and much less than that at low SNR. That asymmetry explains a great deal of what follows: why spectrum is fought over, why MIMO (which multiplies the number of parallel channels) was such a leap, and why raising transmit power is nearly always the least effective lever available.</p>
+
+  <details class="deriv"><summary>the algebra: ergodic capacity versus outage capacity</summary><div class="body">
+    <p>Over a fading channel the instantaneous SNR γ is a random variable, so C is too. Two summaries are used and they answer different questions.</p>
+    <pre><code>ergodic capacity   C_erg = E[ B·log2(1 + γ) ]
+                   the long-run average rate, achievable if a codeword
+                   spans many independent fades (a fast-fading channel)
+
+outage capacity    C_out = R such that P( B·log2(1+γ) < R ) = ε
+                   the rate you can sustain with probability 1−ε, which is
+                   the right measure when a codeword sees one fade (slow fading)</code></pre>
+    <p>Because log is concave, Jensen's inequality gives <code>E[log(1+γ)] ≤ log(1+E[γ])</code>: fading <em>reduces</em> ergodic capacity relative to an AWGN channel of the same average SNR. The gap is small at high SNR and substantial at low SNR.</p>
+  </div></details>
+
+  <details class="drill"><summary>check</summary><div class="body">
+    <div class="qa"><p class="q">A transmitter runs 23 dBm into an antenna with 9 dBi gain, through 3 dB of cable loss. What is the EIRP in watts?</p>
+    <p class="a">23 + 9 − 3 = 29 dBm. That is 30 dBm minus 1 dB, so just under a watt: 10^(29/10) = 794 mW.</p></div>
+    <div class="qa"><p class="q">Why 10·log for power but 20·log for amplitude?</p>
+    <p class="a">Power is proportional to the square of amplitude, and log(A²) = 2·log(A). The two conventions describe the same physical ratio.</p></div>
+    <div class="qa"><p class="q">Your link averages 18 dB SNR and your modulation needs 12 dB. Are you safe?</p>
+    <p class="a">Unknown from that alone. You need the distribution, not the mean. If the channel fades deeply, the fraction of time below 12 dB is what matters, and that is what a fade margin is sized against.</p></div>
+  </div></details>
+
+  <p class="src"><b>Further:</b> Tse and Viswanath ch. 2 for the baseband model built from first principles. Goldsmith ch. 4 for ergodic and outage capacity side by side.</p>
+</section>
+
+<section class="topic" id="t-whard">
+  <h3><span class="sn">8.2</span> Why wireless is a different problem</h3>
+
+  <div class="callout"><span class="k">In one line</span>
+  <p>A cable is a private, stable, bounded channel; radio is a shared, time-varying, unbounded one, and almost every difference in the protocols follows from those three words.</p></div>
+
+  <p>It is tempting to treat a radio link as a cable with a worse error rate. That framing fails immediately, and it is worth being precise about why, because each difference below reappears later as a mechanism.</p>
+
+  <div class="tw"><table>
+    <tr><th></th><th>Wired</th><th>Wireless</th><th>Consequence in this part</th></tr>
+    <tr><td>Medium</td><td>Private to the pair</td><td>Shared with everyone in range, including systems you do not control</td><td>Medium access, interference-limited design, cognitive radio</td></tr>
+    <tr><td>Loss over distance</td><td>Roughly exponential in dB/km, predictable</td><td>Power-law, exponent 2 to 5 depending on the environment</td><td>Path loss models, cell sizing</td></tr>
+    <tr><td>Stability</td><td>Constant for months</td><td>Varies over milliseconds</td><td>Fading, diversity, adaptive modulation</td></tr>
+    <tr><td>Boundary</td><td>Ends at a connector</td><td>Has no edge; it attenuates</td><td>Frequency reuse, security, hidden terminals</td></tr>
+    <tr><td>Duplex</td><td>Full duplex trivially</td><td>Transmitter deafens its own receiver</td><td>CSMA/CA rather than CSMA/CD, TDD/FDD</td></tr>
+    <tr><td>Error rate</td><td>10⁻¹² and effectively constant</td><td>10⁻³ and wildly variable</td><td>Forward error correction as standard, ARQ at the link layer</td></tr>
+  </table></div>
+
+  <div class="callout red"><span class="k">The one that surprises people</span>
+  <p>A radio cannot hear while it transmits. Its own signal at the antenna is perhaps a hundred decibels stronger than the one arriving from a distant peer, so collision <em>detection</em> — the thing that makes Ethernet work — is physically unavailable. Everything about 802.11's medium access, and the acknowledgement after every single frame, exists to work around that single fact. Part 03 introduced this; here it becomes the design driver.</p></div>
+
+  <h4>Noise-limited and interference-limited</h4>
+  <p>Two regimes, and knowing which you are in tells you what to do. A link is <strong>noise-limited</strong> when the floor is thermal noise: a satellite link, a rural cell edge, a long point-to-point hop. More transmit power or a better antenna helps directly. A link is <strong>interference-limited</strong> when the floor is other transmitters: a dense cellular deployment, a crowded 2.4 GHz band. Here more power helps you and hurts everyone, and since they will respond in kind, the equilibrium is worse for all. That is why cellular systems obsess over power <em>control</em> rather than power, and why the useful quantities become SIR and SINR rather than SNR.</p>
+
+  <pre><code>SNR  = S / N              noise-limited
+SIR  = S / I              interference-limited
+SINR = S / (I + N)        the honest general case</code></pre>
+
+  <details class="drill"><summary>check</summary><div class="body">
+    <div class="qa"><p class="q">Why does raising transmit power fail to help in a dense cellular network?</p>
+    <p class="a">Because it is interference-limited. Your extra power raises the interference every neighbouring cell sees; if they respond in kind, every SIR returns to roughly where it started, at higher power and worse battery life.</p></div>
+    <div class="qa"><p class="q">Give a mechanism that exists purely because radio has no boundary.</p>
+    <p class="a">Frequency reuse. A cable's signal stops at the far connector, so the same frequencies can be used on the next cable freely. Radio attenuates rather than stopping, so reuse distance must be engineered against co-channel interference.</p></div>
+  </div></details>
+
+  <p class="src"><b>Further:</b> Molisch ch. 1 to 3 on technical challenges and noise- versus interference-limited systems.</p>
+</section>
+
+<section class="topic" id="t-pathloss">
+  <h3><span class="sn">8.3</span> Free space, and the path loss exponent</h3>
+
+  <div class="callout"><span class="k">In one line</span>
+  <p>Power spreads over the surface of an expanding sphere, so free space costs an inverse square; every real environment costs more, and the exponent that describes how much more is the single most useful number in radio planning.</p></div>
+
+  <h4>The Friis equation</h4>
+  <p>An isotropic transmitter radiating <em>P<sub>t</sub></em> watts spreads it evenly over a sphere. At distance <em>d</em> the sphere has area 4π<em>d</em>², so power per square metre falls as 1/<em>d</em>². A receiving antenna intercepts some of that according to its effective aperture, which itself depends on wavelength.</p>
+
+  <pre><code>P_r = P_t · G_t · G_r · ( λ / 4πd )²
+
+in decibels, which is how anyone actually uses it:
+
+P_r(dBm) = P_t(dBm) + G_t(dBi) + G_r(dBi) − FSPL(dB)
+
+FSPL(dB) = 20·log10(d) + 20·log10(f) + 32.44     d in km, f in MHz
+          = 20·log10(d) + 20·log10(f) − 147.55   d in m,  f in Hz</code></pre>
+
+  <div class="callout amber"><span class="k">The frequency term catches everyone out</span>
+  <p>Free space loss grows with frequency, which sounds wrong — surely empty space does not care? It does not. The λ² in Friis is not a property of the path but of the <em>receiving antenna</em>: for a fixed gain, a higher-frequency antenna has a smaller effective aperture and therefore intercepts less of the passing wave. This is why moving a system from 900 MHz to 3.5 GHz costs about 12 dB before anything else happens, and why higher bands need either more antenna gain or smaller cells. It is also why millimetre-wave 5G is a short-range technology.</p></div>
+
+  <h4>Two boundaries worth knowing</h4>
+  <p>Friis is a far-field result. Close to an antenna the field structure is complicated and the formula does not apply. The boundary is the <strong>Fraunhofer distance</strong>:</p>
+  <pre><code>d_f = 2 D² / λ        D = largest physical dimension of the antenna
+
+and Friis requires  d ≫ d_f  and  d_f ≫ D  and  d_f ≫ λ</code></pre>
+  <p>The other boundary is practical: nothing on the ground is free space. Buildings, terrain and the ground itself all intervene, so measurements are fitted to a <strong>log-distance</strong> model with a reference point and an exponent.</p>
+
+  <pre><code>PL(d) = PL(d0) + 10·n·log10( d / d0 ) + X_σ
+
+n   = path loss exponent
+X_σ = log-normal shadowing, a zero-mean Gaussian in dB, std dev σ</code></pre>
+
+  <div class="tw"><table>
+    <tr><th>Environment</th><th>n, typical</th><th>Note</th></tr>
+    <tr><td>Free space</td><td>2</td><td>The theoretical floor</td></tr>
+    <tr><td>Urban macrocell</td><td>2.7 – 3.5</td><td>The standard planning range</td></tr>
+    <tr><td>Shadowed urban</td><td>3 – 5</td><td>Dense build, little line of sight</td></tr>
+    <tr><td>Indoors, line of sight</td><td>1.6 – 1.8</td><td>Below 2: corridors act as waveguides</td></tr>
+    <tr><td>Indoors, obstructed</td><td>4 – 6</td><td>Walls and floors dominate</td></tr>
+  </table></div>
+
+  <p>The exponent is why cells shrink so sharply as you densify. At <em>n</em> = 2, doubling the distance costs 6 dB; at <em>n</em> = 4 it costs 12. Conversely, and more usefully, a 20 dB link margin buys you a factor of ten in range at <em>n</em> = 2 but only about a factor of three at <em>n</em> = 4.</p>
+
+  <h4>Shadowing is separate from path loss</h4>
+  <p>Two receivers at the same distance in the same city do not see the same power: one is behind a building, one is not. That variation is <strong>log-normal shadowing</strong> — Gaussian in decibels, which means log-normal in linear power — with a standard deviation typically 4 to 12 dB. It is called <em>large-scale</em> fading because it changes over tens of metres, as opposed to the small-scale fading of the next sections which changes over half a wavelength.</p>
+
+  <div class="lab" role="group" aria-labelledby="d-pl-ttl" id="d-pl">
+    <div class="lab-hd"><span class="lab-ttl" id="d-pl-ttl">Lab 33 · path loss, exponent and shadowing</span>
+      <span><button class="b" id="pl-shad">reroll shadowing</button><button class="b" id="pl-rst">reset</button></span></div>
+    <div class="lab-bd">
+      <div class="ctrl">
+        <div class="fld"><label class="lbl" for="pl-f">freq MHz</label><input class="t" id="pl-f" type="number" value="900" step="any"></div>
+        <div class="fld"><label class="lbl" for="pl-pt">Pt dBm</label><input class="t" id="pl-pt" type="number" value="43" step="any"></div>
+        <div class="fld"><label class="lbl" for="pl-g">Gt+Gr dBi</label><input class="t" id="pl-g" type="number" value="15" step="any"></div>
+        <div class="fld"><label class="lbl" for="pl-n">exponent n</label><input class="t" id="pl-n" type="number" value="3.5" step="0.1"></div>
+        <div class="fld"><label class="lbl" for="pl-s">shadow σ dB</label><input class="t" id="pl-s" type="number" value="8" step="0.5"></div>
+        <div class="fld"><label class="lbl" for="pl-rx">sensitivity dBm</label><input class="t" id="pl-rx" type="number" value="-104" step="any"></div>
+      </div>
+      <div id="pl-stage"></div>
+      <div class="out" id="pl-out" aria-live="polite" style="margin-top:10px"></div>
+    </div>
+  </div>
+
+  <details class="deriv"><summary>the algebra: where the 32.44 comes from</summary><div class="body">
+    <pre><code>FSPL = (4πd/λ)²  and  λ = c/f, so FSPL = (4πdf/c)²
+
+in dB: 20·log10(4π/c) + 20·log10(d) + 20·log10(f)
+
+with c = 3×10⁸, d in km (×10³) and f in MHz (×10⁶):
+
+20·log10(4π/3×10⁸) + 20·log10(10³) + 20·log10(10⁶)
+   = −147.55 + 60 + 120 = 32.45</code></pre>
+    <p>The constant is therefore purely a unit conversion. Change d to metres and f to hertz and it becomes −147.55; the physics is identical.</p>
+  </div></details>
+
+  <details class="drill"><summary>check</summary><div class="body">
+    <div class="qa"><p class="q">Why does free space loss increase with frequency if space is empty?</p>
+    <p class="a">It does not, physically. The λ² term describes the receiving antenna's effective aperture at fixed gain, which shrinks with wavelength. A higher-frequency antenna of the same gain captures less of the passing wave.</p></div>
+    <div class="qa"><p class="q">A 20 dB margin at n = 3.5. How much range does it buy?</p>
+    <p class="a">20 = 10·n·log10(ratio), so log10(ratio) = 20/35 = 0.571, a factor of about 3.7.</p></div>
+    <div class="qa"><p class="q">Indoor line-of-sight measurements give n = 1.7, below free space. Is the measurement wrong?</p>
+    <p class="a">No. A corridor acts as a waveguide, confining energy that would otherwise spread spherically, so power falls more slowly than the inverse square. Exponents below 2 are real and are routinely measured in tunnels and corridors.</p></div>
+  </div></details>
+
+  <p class="src"><b>Further:</b> Garg ch. 3 for the path-loss model family with worked numbers. Goldsmith ch. 2 for path loss and shadowing derived together.</p>
+</section>
+
+<section class="topic" id="t-tworay">
+  <h3><span class="sn">8.4</span> Reflection, the two-ray model, and the breakpoint</h3>
+
+  <div class="callout"><span class="k">In one line</span>
+  <p>Add one ground reflection to the direct ray and the result is not a small correction: beyond a breakpoint distance the loss exponent doubles from 2 to 4, which is why real cells are far smaller than free space predicts.</p></div>
+
+  <h4>The four mechanisms</h4>
+  <div class="tw"><table>
+    <tr><th>Mechanism</th><th>When</th><th>Effect</th></tr>
+    <tr><td>Reflection</td><td>Obstacle much larger than λ, smooth</td><td>A second copy arrives, phase-shifted. Ground, walls, water</td></tr>
+    <tr><td>Diffraction</td><td>Sharp edge blocks the path</td><td>Energy bends into the shadow. This is why you have signal behind a building at all</td></tr>
+    <tr><td>Scattering</td><td>Objects comparable to λ, rough</td><td>Energy sprays in many directions. Foliage, street furniture, rain</td></tr>
+    <tr><td>Transmission</td><td>Through a material</td><td>Attenuated passage. Walls, windows, vehicle bodies</td></tr>
+  </table></div>
+
+  <p>Diffraction deserves its own note because it is the least intuitive and the most load-bearing. The <strong>Fresnel zone</strong> is the ellipsoid around the direct path within which obstructions matter; clearing about 60% of the first Fresnel zone is the usual engineering rule for a link to behave as if it were unobstructed. A "line of sight" that is geometrically clear but Fresnel-obstructed will underperform, which is a classic microwave-link commissioning failure.</p>
+
+  <h4>Two rays</h4>
+  <p>Take a direct ray and one specular ground reflection. The reflected ray travels slightly further and, for a horizontally polarised wave at grazing incidence, flips phase by roughly 180° on reflection. At short range the two arrive with a large path difference and the sum oscillates between constructive and destructive as distance changes. At long range the path difference shrinks toward zero, the near-180° phase flip dominates, and the two rays increasingly cancel.</p>
+
+  <pre><code>P_r ≈ P_t · G · ( h_t · h_r )² / d⁴          for d ≫ breakpoint
+
+breakpoint  d_b = 4 · h_t · h_r / λ</code></pre>
+
+  <p>Three consequences follow immediately, and all three are visible in the lab below. Loss beyond the breakpoint goes as <em>d</em>⁴, so the exponent is 4 rather than 2. The result is <strong>independent of frequency</strong> in that regime, unlike free space. And received power depends on the <em>product of the antenna heights squared</em>, which is why raising a base station antenna is such an effective and such an expensive lever: doubling the mast height gains 6 dB.</p>
+
+  <div class="lab" role="group" aria-labelledby="d-2ray-ttl" id="d-2ray">
+    <div class="lab-hd"><span class="lab-ttl" id="d-2ray-ttl">Lab 34 · two-ray ground reflection</span>
+      <span><button class="b" id="tr2-rst">reset</button></span></div>
+    <div class="lab-bd">
+      <div class="ctrl">
+        <div class="fld"><label class="lbl" for="tr2-f">freq MHz</label><input class="t" id="tr2-f" type="number" value="900" step="any"></div>
+        <div class="fld"><label class="lbl" for="tr2-ht">BS height m</label><input class="t" id="tr2-ht" type="number" value="30" step="any"></div>
+        <div class="fld"><label class="lbl" for="tr2-hr">MS height m</label><input class="t" id="tr2-hr" type="number" value="1.5" step="any"></div>
+        <div class="fld"><label class="lbl" for="tr2-pt">Pt dBm</label><input class="t" id="tr2-pt" type="number" value="43" step="any"></div>
+      </div>
+      <div id="tr2-stage"></div>
+      <div class="out" id="tr2-out" aria-live="polite" style="margin-top:10px"></div>
+    </div>
+  </div>
+
+  <details class="deriv"><summary>the algebra: why the exponent becomes 4</summary><div class="body">
+    <p>With antenna heights small compared with distance, the path difference between the reflected and direct rays is approximately</p>
+    <pre><code>Δ ≈ 2·h_t·h_r / d        phase difference  θ = 2πΔ/λ = 4π h_t h_r /(λ d)</code></pre>
+    <p>Summing a direct ray of amplitude <em>A</em> with a reflected ray of amplitude −<em>A</em> (the 180° flip) and phase θ gives a resultant proportional to <code>2A·sin(θ/2)</code>. For large <em>d</em> the angle θ is small, so <code>sin(θ/2) ≈ θ/2</code> and the resultant amplitude is proportional to <code>A·θ ∝ (1/d)·(1/d) = 1/d²</code>. Power is amplitude squared, so power falls as <code>1/d⁴</code>. The λ in θ cancels against the λ in the free-space amplitude, which is why the far-field two-ray result carries no frequency dependence.</p>
+  </div></details>
+
+  <details class="drill"><summary>check</summary><div class="body">
+    <div class="qa"><p class="q">Why does doubling the base station mast height gain 6 dB rather than 3?</p>
+    <p class="a">Received power goes as (h_t·h_r)², so doubling h_t multiplies power by four, which is 6 dB.</p></div>
+    <div class="qa"><p class="q">A microwave link is geometrically clear but performs 10 dB below prediction. First suspicion?</p>
+    <p class="a">Fresnel zone obstruction. Geometric line of sight is not enough; roughly 60% of the first Fresnel ellipsoid must be clear or diffraction loss appears despite an apparently clear path.</p></div>
+    <div class="qa"><p class="q">Below the breakpoint the received power oscillates with distance. Why?</p>
+    <p class="a">The direct and reflected rays arrive with a path difference comparable to a wavelength, so the phase difference sweeps through multiples of 2π as distance changes, alternately adding and cancelling.</p></div>
+  </div></details>
+
+  <p class="src"><b>Further:</b> Rappaport's propagation chapter for the two-ray derivation and Fresnel geometry. Molisch ch. 4 covers all four mechanisms with the underlying physics.</p>
+</section>
+
+<section class="topic" id="t-empirical">
+  <h3><span class="sn">8.5</span> Empirical models: Okumura-Hata and COST-231</h3>
+
+  <div class="callout"><span class="k">In one line</span>
+  <p>Nobody plans a network from Maxwell's equations; they use curve fits to enormous measurement campaigns, and knowing each model's validity range matters more than knowing its coefficients.</p></div>
+
+  <p>The two-ray model captures the ground but not buildings, terrain or foliage. From the 1960s onwards, measurement campaigns produced empirical models that are still the basis of planning tools. The best known began with Okumura's measurements around Tokyo, which Hata reduced to closed-form equations.</p>
+
+  <pre><code>Hata, urban:
+L = 69.55 + 26.16·log10(f) − 13.82·log10(h_b) − a(h_m)
+      + ( 44.9 − 6.55·log10(h_b) ) · log10(d)
+
+   f in MHz (150–1500), h_b in m (30–200), h_m in m (1–10), d in km (1–20)
+
+a(h_m), small or medium city:
+   ( 1.1·log10 f − 0.7 )·h_m − ( 1.56·log10 f − 0.8 )
+
+suburban:  L_urban − 2·[ log10(f/28) ]² − 5.4
+rural:     L_urban − 4.78·(log10 f)² + 18.33·log10 f − 40.94</code></pre>
+
+  <p><strong>COST-231 Hata</strong> extends the frequency range to 2 GHz by refitting the constants, which is what made it the workhorse for GSM 1800 and early 3G planning:</p>
+
+  <pre><code>L = 46.3 + 33.9·log10(f) − 13.82·log10(h_b) − a(h_m)
+      + ( 44.9 − 6.55·log10(h_b) )·log10(d) + C
+
+C = 0 dB for medium cities and suburbs, 3 dB for metropolitan centres
+f in MHz (1500–2000)</code></pre>
+
+  <div class="callout amber"><span class="k">Validity ranges are not decoration</span>
+  <p>Every one of these models is a fit over a stated range of frequency, height and distance. Using Hata at 3.5 GHz, or at 200 m, is not conservative or approximate — it is extrapolating a polynomial outside the data it was fitted to, and the error is unbounded. Modern bands are why ITU-R P.1411, WINNER II and the 3GPP channel models exist. If a planning tool gives an implausible answer, checking that the inputs are inside the model's range is the first thing to do.</p></div>
+
+  <div class="lab" role="group" aria-labelledby="d-hata-ttl" id="d-hata">
+    <div class="lab-hd"><span class="lab-ttl" id="d-hata-ttl">Lab 35 · empirical path loss models compared</span>
+      <span><button class="b" id="hp-rst">reset</button></span></div>
+    <div class="lab-bd">
+      <div class="ctrl">
+        <div class="fld"><label class="lbl" for="hp-f">freq MHz</label><input class="t" id="hp-f" type="number" value="900" step="any"></div>
+        <div class="fld"><label class="lbl" for="hp-hb">BS height m</label><input class="t" id="hp-hb" type="number" value="40" step="any"></div>
+        <div class="fld"><label class="lbl" for="hp-hm">MS height m</label><input class="t" id="hp-hm" type="number" value="1.5" step="any"></div>
+        <div class="fld"><label class="lbl" for="hp-d">distance km</label><input class="t" id="hp-d" type="number" value="5" step="0.5"></div>
+      </div>
+      <div id="hp-stage"></div>
+      <div class="out" id="hp-out" aria-live="polite" style="margin-top:10px"></div>
+    </div>
+  </div>
+
+  <details class="drill"><summary>check</summary><div class="body">
+    <div class="qa"><p class="q">Why is rural Hata loss so much lower than urban at the same distance?</p>
+    <p class="a">The urban fit absorbs building clutter, which is the dominant loss mechanism in a city. The rural correction removes it, leaving something much closer to a two-ray ground-reflection behaviour.</p></div>
+    <div class="qa"><p class="q">You need to plan a 3.5 GHz network. Which of these do you use?</p>
+    <p class="a">Neither. Both are fitted below 2 GHz. Use a model fitted to the band, such as ITU-R P.1411 or a 3GPP/WINNER model, or measurements.</p></div>
+  </div></details>
+
+  <p class="src"><b>Further:</b> Garg ch. 3 tabulates Hata, COST-231 and the Lee model with worked comparisons.</p>
+</section>
+
+
+<section class="topic" id="t-delayspread">
+  <h3><span class="sn">8.6</span> Multipath, delay spread and coherence bandwidth</h3>
+
+  <div class="callout"><span class="k">In one line</span>
+  <p>Copies of the signal arrive at different times; how spread out those arrivals are decides the widest signal the channel will carry without smearing symbols into one another.</p></div>
+
+  <p>Sections 8.3 to 8.5 described how much power arrives. This section is about <em>when</em> it arrives, which turns out to constrain bandwidth directly. A transmitted impulse reaches the receiver as a train of arrivals: the direct ray first, then reflections from progressively longer paths. Plot received power against excess delay and you have a <strong>power delay profile</strong>, the fundamental measurement of a wideband channel.</p>
+
+  <pre><code>mean excess delay      τ̄   = Σ P_k τ_k / Σ P_k
+second moment          τ̄²  = Σ P_k τ_k² / Σ P_k
+RMS delay spread       σ_τ = sqrt( τ̄² − (τ̄)² )
+
+coherence bandwidth    B_c ≈ 1 / (5·σ_τ)     for 0.5 correlation
+                       B_c ≈ 1 / (50·σ_τ)    for 0.9 correlation</code></pre>
+
+  <p>The RMS delay spread is a single number summarising the spread. The <strong>coherence bandwidth</strong> derived from it is the frequency range over which the channel behaves roughly the same — the reciprocal relationship is not a coincidence but a Fourier duality: a channel spread out in time is peaked in frequency, and vice versa.</p>
+
+  <div class="tw"><table>
+    <tr><th>Environment</th><th>RMS delay spread</th><th>Coherence bandwidth, roughly</th></tr>
+    <tr><td>Indoor room</td><td>10 – 50 ns</td><td>4 – 20 MHz</td></tr>
+    <tr><td>Indoor, large building</td><td>50 – 300 ns</td><td>0.7 – 4 MHz</td></tr>
+    <tr><td>Urban macrocell</td><td>1 – 3 µs</td><td>65 – 200 kHz</td></tr>
+    <tr><td>Bad urban (distant reflectors)</td><td>2 – 5 µs</td><td>40 – 100 kHz</td></tr>
+    <tr><td>Hilly terrain</td><td>up to 20 µs</td><td>around 10 kHz</td></tr>
+  </table></div>
+
+  <h4>The distinction the whole subject turns on</h4>
+  <p>Compare the signal bandwidth with the coherence bandwidth and you get the classification that decides your entire receiver design.</p>
+
+  <div class="tw"><table>
+    <tr><th></th><th>Flat fading</th><th>Frequency-selective fading</th></tr>
+    <tr><td>Condition</td><td>B_signal ≪ B_c, equivalently T_symbol ≫ σ_τ</td><td>B_signal &gt; B_c, equivalently T_symbol &lt; σ_τ</td></tr>
+    <tr><td>What the channel does</td><td>Scales the whole signal by one complex number</td><td>Distorts it: some frequencies survive, others are notched out</td></tr>
+    <tr><td>Main impairment</td><td>Deep fades in time</td><td>Inter-symbol interference</td></tr>
+    <tr><td>Cure</td><td>Diversity, coding, margin</td><td>Equalisation, OFDM, rake receiver</td></tr>
+  </table></div>
+
+  <div class="callout blue"><span class="k">Why this drives modern system design</span>
+  <p>Push the data rate up on a single carrier and the symbol duration shrinks. Once the symbol is shorter than the delay spread, echoes of the previous symbol land on top of the current one, and the equaliser needed to undo that grows in complexity with the number of symbols of overlap. The industry's answer was to stop fighting: split the band into hundreds of narrow subcarriers, each one narrower than the coherence bandwidth and therefore each seeing flat fading, and correct each with a single complex multiply. That is OFDM, and this paragraph is the reason it exists. Section 8.2 of the physical part introduced OFDM as multiplexing; here is why it became unavoidable.</p></div>
+
+  <div class="lab" role="group" aria-labelledby="d-pdp-ttl" id="d-pdp">
+    <div class="lab-hd"><span class="lab-ttl" id="d-pdp-ttl">Lab 36 · power delay profile and coherence bandwidth</span>
+      <span><button class="b on" id="pdp-urban">urban</button><button class="b" id="pdp-indoor">indoor</button><button class="b" id="pdp-badurban">bad urban</button><button class="b" id="pdp-hilly">hilly</button></span></div>
+    <div class="lab-bd">
+      <div class="ctrl">
+        <div class="fld"><label class="lbl" for="pdp-bw">signal BW kHz</label><input class="t" id="pdp-bw" type="number" value="200" step="any"></div>
+      </div>
+      <div id="pdp-stage"></div>
+      <div class="out" id="pdp-out" aria-live="polite" style="margin-top:10px"></div>
+    </div>
+  </div>
+
+  <details class="deriv"><summary>the algebra: why B_c ≈ 1/(5σ_τ)</summary><div class="body">
+    <p>The frequency correlation function of the channel is the Fourier transform of the power delay profile. For an exponentially decaying profile with RMS spread σ_τ, the correlation between two tones separated by Δf falls off roughly as</p>
+    <pre><code>|R(Δf)| ≈ 1 / sqrt( 1 + (2π σ_τ Δf)² )</code></pre>
+    <p>Setting |R| = 0.5 and solving gives <code>Δf ≈ 0.276/σ_τ</code>, and the convention rounds this to <code>1/(5σ_τ)</code>. Demanding 0.9 correlation instead gives roughly <code>1/(50σ_τ)</code>. The factors of 5 and 50 are conventions attached to a chosen correlation threshold, not physical constants — which is why different textbooks quote slightly different rules and none of them is wrong.</p>
+  </div></details>
+
+  <details class="drill"><summary>check</summary><div class="body">
+    <div class="qa"><p class="q">GSM uses 200 kHz channels. The COST 207 typical urban profile has σ_τ ≈ 1.06 µs. Flat or selective?</p>
+    <p class="a">B_c ≈ 1/(5 × 1.06 µs) ≈ 190 kHz, just under the 200 kHz signal bandwidth, so the channel is marginally frequency-selective. Switch the lab to bad urban, where σ_τ ≈ 2.4 µs and B_c drops to about 83 kHz, and it is decisively so. Either way GSM needs an equaliser, which is why a training sequence sits in the middle of every burst rather than at the start.</p></div>
+    <div class="qa"><p class="q">Why does splitting one wide carrier into many narrow ones remove the need for a complex equaliser?</p>
+    <p class="a">Each subcarrier is narrower than the coherence bandwidth, so it experiences flat fading — one complex scaling — which is undone by a single-tap multiply per subcarrier instead of a filter spanning many symbols.</p></div>
+    <div class="qa"><p class="q">Does more delay spread mean more total loss?</p>
+    <p class="a">No. Delay spread describes the distribution of arrival times, not the total power. A channel can have high delay spread and plenty of power; what it costs you is bandwidth, through inter-symbol interference.</p></div>
+  </div></details>
+
+  <p class="src"><b>Further:</b> Molisch ch. 6 for wideband channel characterisation. Goldsmith ch. 3 derives the correlation functions in full.</p>
+</section>
+
+<section class="topic" id="t-doppler">
+  <h3><span class="sn">8.7</span> Doppler, coherence time, and how fast the channel changes</h3>
+
+  <div class="callout"><span class="k">In one line</span>
+  <p>Motion shifts each arriving path's frequency by a different amount, which spreads the spectrum; how wide that spread is decides how long the channel stays approximately constant.</p></div>
+
+  <p>Delay spread was the time-domain description leading to a frequency-domain limit. Doppler is the exact dual: a frequency-domain description leading to a time-domain limit. A receiver moving at velocity <em>v</em> sees a path arriving at angle θ shifted by</p>
+
+  <pre><code>f_D = ( v / λ )·cos θ = ( v·f_c / c )·cos θ
+
+maximum Doppler shift  f_m = v / λ            (θ = 0, moving straight at it)
+Doppler spread                = 2·f_m         (arrivals from all directions)
+
+coherence time   T_c ≈ 0.423 / f_m            (0.5 correlation, Clarke's model)</code></pre>
+
+  <p>Because arrivals come from many angles simultaneously, a single transmitted tone returns as a <em>band</em> of frequencies — the classic bathtub-shaped <strong>Jakes spectrum</strong>, peaking at ±f<sub>m</sub>. The width of that band is the Doppler spread, and its reciprocal is the coherence time: the interval over which the channel's complex gain stays roughly the same.</p>
+
+  <div class="tw"><table>
+    <tr><th>Scenario</th><th>Speed</th><th>f_m at 900 MHz</th><th>Coherence time</th></tr>
+    <tr><td>Stationary, moving scatterers</td><td>~0</td><td>a few Hz</td><td>~100 ms</td></tr>
+    <tr><td>Walking</td><td>1.4 m/s</td><td>4 Hz</td><td>~100 ms</td></tr>
+    <tr><td>Urban driving</td><td>14 m/s</td><td>42 Hz</td><td>~10 ms</td></tr>
+    <tr><td>Motorway</td><td>33 m/s</td><td>99 Hz</td><td>~4 ms</td></tr>
+    <tr><td>High-speed rail</td><td>83 m/s</td><td>250 Hz</td><td>~1.7 ms</td></tr>
+  </table></div>
+
+  <h4>Fast and slow fading, which is not about speed</h4>
+  <p>Compare the coherence time with the symbol duration, not with your intuition about velocity.</p>
+
+  <div class="tw"><table>
+    <tr><th></th><th>Slow fading</th><th>Fast fading</th></tr>
+    <tr><td>Condition</td><td>T_c ≫ T_symbol</td><td>T_c &lt; T_symbol</td></tr>
+    <tr><td>Channel during one symbol</td><td>Effectively constant</td><td>Changes underneath the symbol</td></tr>
+    <tr><td>Consequence</td><td>Channel estimation works; a fade wipes out a whole burst</td><td>Estimation struggles; spectral broadening distorts the symbol</td></tr>
+    <tr><td>Cure</td><td>Interleaving and coding across fades, ARQ</td><td>Faster tracking, pilot-dense frames, robust modulation</td></tr>
+  </table></div>
+
+  <p>A high-speed train at 250 Hz Doppler is still <em>slow</em> fading for a 66 µs GSM burst, because 1.7 ms of coherence time comfortably exceeds it. That is the point of the comparison: "fast" and "slow" are ratios to your symbol rate, not descriptions of the vehicle.</p>
+
+  <h4>Two numbers that describe the fade pattern</h4>
+  <p><strong>Level crossing rate</strong> counts how often per second the envelope crosses a threshold going downward, and <strong>average fade duration</strong> says how long it stays below on each excursion. Together they tell you not just how likely a fade is, but the shape of the outage in time — which is what decides whether interleaving will save you.</p>
+
+  <pre><code>LCR   N_R = sqrt(2π) · f_m · ρ · e^(−ρ²)
+AFD   τ̄  = ( e^(ρ²) − 1 ) / ( ρ · f_m · sqrt(2π) )
+
+ρ = R / R_rms, the threshold relative to the RMS envelope</code></pre>
+
+  <div class="callout amber"><span class="k">The design consequence</span>
+  <p>Notice that both scale with f<sub>m</sub>. A fast-moving user meets fades more often but each is <em>shorter</em>; a slow-moving user meets them rarely but each lasts far longer. This is why a stationary user in a fade is often worse off than a moving one: the interleaver cannot spread errors across a fade that outlasts the interleaving depth. It is also why some systems deliberately introduce artificial motion at the antenna, and why frequency hopping in GSM exists — if you cannot move, change frequency, which produces the same decorrelation.</p></div>
+
+  <div class="lab" role="group" aria-labelledby="d-dop-ttl" id="d-dop">
+    <div class="lab-hd"><span class="lab-ttl" id="d-dop-ttl">Lab 37 · Doppler spread and coherence time</span>
+      <span><button class="b" id="dp-rst">reset</button></span></div>
+    <div class="lab-bd">
+      <div class="ctrl">
+        <div class="fld"><label class="lbl" for="dp-f">carrier MHz</label><input class="t" id="dp-f" type="number" value="900" step="any"></div>
+        <div class="fld"><label class="lbl" for="dp-v">speed km/h</label><input class="t" id="dp-v" type="number" value="50" step="any"></div>
+        <div class="fld"><label class="lbl" for="dp-sym">symbol µs</label><input class="t" id="dp-sym" type="number" value="3.69" step="any"></div>
+        <div class="fld"><label class="lbl" for="dp-thr">threshold dB</label><input class="t" id="dp-thr" type="number" value="-10" step="1"></div>
+      </div>
+      <div id="dp-stage"></div>
+      <div class="out" id="dp-out" aria-live="polite" style="margin-top:10px"></div>
+    </div>
+  </div>
+
+  <details class="drill"><summary>check</summary><div class="body">
+    <div class="qa"><p class="q">Why is a stationary user in a fade often worse off than a moving one?</p>
+    <p class="a">Average fade duration scales inversely with Doppler. A stationary user has near-zero Doppler, so a fade can persist for many symbol times and outlast the interleaver, turning a correctable scatter of errors into an uncorrectable burst.</p></div>
+    <div class="qa"><p class="q">Doubling the carrier frequency at the same speed does what?</p>
+    <p class="a">Doubles the maximum Doppler shift and halves the coherence time, because f_m = v·f_c/c. This is one reason high-frequency bands are harder for mobility.</p></div>
+    <div class="qa"><p class="q">Is a 300 km/h train fast fading for LTE?</p>
+    <p class="a">At 2 GHz, f_m ≈ 555 Hz, so T_c ≈ 0.76 ms. An LTE symbol is about 71 µs, so the channel is still constant over a symbol — slow fading. It is fast relative to a subframe, which is why high-mobility scenarios need dense pilots and frequent feedback.</p></div>
+  </div></details>
+
+  <p class="src"><b>Further:</b> Molisch ch. 5 for the Jakes spectrum, LCR and AFD derived together. Goldsmith ch. 3 for the autocorrelation treatment.</p>
+</section>
+
+<section class="topic" id="t-fadingstats">
+  <h3><span class="sn">8.8</span> Fading statistics and outage</h3>
+
+  <div class="callout"><span class="k">In one line</span>
+  <p>Many independent arrivals with random phases sum to a complex Gaussian, whose magnitude is Rayleigh distributed — and once you accept that, the probability of a deep fade becomes a one-line calculation.</p></div>
+
+  <p>The received signal is the sum of many multipath components, each with its own amplitude and a phase that is effectively uniform over 0 to 2π. By the central limit theorem the in-phase and quadrature parts each become Gaussian, and the two are independent with equal variance. That is a <strong>circularly symmetric complex Gaussian</strong>, and it is the single most important model in the subject.</p>
+
+  <div class="tw"><table>
+    <tr><th>Distribution</th><th>Applies when</th><th>Envelope pdf</th></tr>
+    <tr><td>Rayleigh</td><td>No dominant path; pure NLOS scatter</td><td>p(r) = (r/σ²)·exp(−r²/2σ²)</td></tr>
+    <tr><td>Rician</td><td>A dominant path plus scatter; K = P_LOS / P_scatter</td><td>Reduces to Rayleigh at K = 0, to no fading as K → ∞</td></tr>
+    <tr><td>Nakagami-m</td><td>Empirical fit; m tunes severity</td><td>m = 1 is Rayleigh; larger m is milder fading</td></tr>
+    <tr><td>Log-normal</td><td>Shadowing, not multipath</td><td>Gaussian in dB, 4–12 dB std dev</td></tr>
+  </table></div>
+
+  <p>Under Rayleigh fading the instantaneous SNR γ is exponentially distributed about its mean γ̄, which produces the most quoted result in the field:</p>
+
+  <pre><code>P_outage = P( γ < γ_th ) = 1 − exp( − γ_th / γ̄ )
+
+for γ_th ≪ γ̄ this is approximately  γ_th / γ̄
+
+so: each 10 dB of extra average SNR divides outage by about ten</code></pre>
+
+  <div class="callout red"><span class="k">The result that motivates everything in section 8.9 onward</span>
+  <p>That approximation says outage improves only <em>linearly</em> with average SNR — one decade of outage per 10 dB. To reach 10⁻³ outage you need roughly 30 dB more average SNR than the threshold, which is a preposterous amount of power to buy with a transmitter. Diversity changes the exponent: with L independent branches, outage improves as (γ_th/γ̄)^L, so two branches buy two decades per 10 dB and three buy three. That is why diversity, and later MIMO, dominate modern radio design — they attack the exponent, and power only attacks the coefficient.</p></div>
+
+  <div class="lab" role="group" aria-labelledby="d-fade-ttl" id="d-fade">
+    <div class="lab-hd"><span class="lab-ttl" id="d-fade-ttl">Lab 38 · fading envelope and outage</span>
+      <span><button class="b on" id="fd-ray">Rayleigh</button><button class="b" id="fd-ric">Rician</button><button class="b" id="fd-new">new realisation</button></span></div>
+    <div class="lab-bd">
+      <div class="ctrl">
+        <div class="fld"><label class="lbl" for="fd-k">Rician K dB</label><input class="t" id="fd-k" type="number" value="6" step="1"></div>
+        <div class="fld"><label class="lbl" for="fd-thr">threshold dB below mean</label><input class="t" id="fd-thr" type="number" value="-10" step="1"></div>
+        <div class="fld"><label class="lbl" for="fd-br">diversity branches</label><input class="t" id="fd-br" type="number" value="1" min="1" max="4"></div>
+      </div>
+      <div id="fd-stage"></div>
+      <div class="out" id="fd-out" aria-live="polite" style="margin-top:10px"></div>
+    </div>
+  </div>
+
+  <details class="deriv"><summary>the algebra: Rayleigh from a complex Gaussian</summary><div class="body">
+    <p>Let the baseband channel be <code>h = X + jY</code> with X, Y independent zero-mean Gaussians of variance σ². The envelope is <code>R = sqrt(X²+Y²)</code>. Transforming to polar coordinates, the joint density factorises and integrating out the angle gives</p>
+    <pre><code>p(r) = (r/σ²)·exp( −r²/(2σ²) ),   r ≥ 0        Rayleigh
+
+and the power |h|² = R² is exponential:
+p(P) = (1/P̄)·exp( −P/P̄ )</code></pre>
+    <p>The phase comes out uniform on [0,2π) and independent of the envelope, which is what "circularly symmetric" means. The exponential power distribution is why the outage expression is so simple: <code>P(P &lt; P_th) = 1 − exp(−P_th/P̄)</code> follows immediately from the exponential CDF.</p>
+    <p>With a dominant component of power A² added, the envelope becomes Rician with <code>K = A²/2σ²</code>, and the pdf picks up a modified Bessel function <code>I₀</code>. As K → ∞ the distribution concentrates and fading vanishes; at K = 0 it collapses back to Rayleigh.</p>
+  </div></details>
+
+  <details class="drill"><summary>check</summary><div class="body">
+    <div class="qa"><p class="q">Why is Rayleigh the default assumption for urban mobile channels?</p>
+    <p class="a">Dense urban NLOS propagation has no dominant path, just many comparable scattered arrivals. The central limit theorem then makes the complex sum Gaussian, whose envelope is Rayleigh. Where a line of sight exists, Rician is the right model.</p></div>
+    <div class="qa"><p class="q">You need outage below 1% with a 10 dB threshold. What average SNR does one Rayleigh branch require?</p>
+    <p class="a">1 − exp(−γ_th/γ̄) = 0.01 gives γ_th/γ̄ ≈ 0.01, so γ̄ ≈ 100·γ_th, that is 20 dB above the threshold: 30 dB average. Two-branch diversity would need far less.</p></div>
+    <div class="qa"><p class="q">Log-normal and Rayleigh describe different things. What?</p>
+    <p class="a">Log-normal is shadowing: large-scale variation over tens of metres caused by obstruction. Rayleigh is small-scale multipath fading over fractions of a wavelength. A full model applies both, which is sometimes called Suzuki fading.</p></div>
+  </div></details>
+
+  <p class="src"><b>Further:</b> Goldsmith ch. 3 for the distributions and ch. 6 for outage under each. Tse and Viswanath ch. 3 for the diversity-order argument.</p>
+</section>
+
+<section class="topic" id="t-linkbudget">
+  <h3><span class="sn">8.9</span> The link budget</h3>
+
+  <div class="callout"><span class="k">In one line</span>
+  <p>Add every gain, subtract every loss, compare against the noise floor plus the SNR your modulation needs, and keep enough left over to survive the fading you now know how to quantify.</p></div>
+
+  <p>The link budget is where the previous six sections become one number. It is arithmetic in decibels, and it is the calculation that decides cell radius, mast height, and whether a design works at all.</p>
+
+  <h4>The noise floor</h4>
+  <pre><code>N (dBm) = −174 + 10·log10(B) + NF
+
+−174 dBm/Hz  is kT at room temperature (k·290 K, expressed per hertz)
+B            receiver noise bandwidth, in Hz
+NF           receiver noise figure, in dB</code></pre>
+
+  <p>The −174 figure is worth carrying in your head: it is the thermal noise power in a one-hertz bandwidth at 290 K, and it sets the floor beneath every terrestrial radio ever built. A 20 MHz LTE channel therefore has a noise floor of −174 + 73 = −101 dBm before the receiver's own noise figure is added.</p>
+
+  <h4>The full ledger</h4>
+  <pre><code>  transmit power                    P_t      dBm
++ transmit antenna gain             G_t      dBi
+− transmitter feeder loss           L_t      dB
+                                  ─────
+= EIRP                                       dBm
+− path loss                         L_p      dB      ← sections 8.3 to 8.5
+− other losses (body, building)     L_o      dB
++ receive antenna gain              G_r      dBi
+− receiver feeder loss              L_r      dB
+                                  ─────
+= received power                    P_r      dBm
+− noise floor                       N        dBm
+                                  ─────
+= available SNR                              dB
+− required SNR for the modulation   γ_th     dB
+                                  ─────
+= link margin                                dB      ← must cover fading</code></pre>
+
+  <div class="callout blue"><span class="k">Sizing the fade margin honestly</span>
+  <p>The margin is not a comfort factor, it is a computed quantity. For log-normal shadowing with standard deviation σ, achieving cell-edge availability of 90% needs about 1.28σ of margin, and 95% needs 1.65σ — those are just Gaussian quantiles. On top of that, Rayleigh multipath at a 1% outage target needs roughly 20 dB more if you have no diversity, which is exactly the calculation from section 8.8. A design with 8 dB shadowing and no diversity therefore wants something like 10 dB of shadow margin plus a substantial multipath allowance, which is why real link budgets look so pessimistic next to a free-space calculation.</p></div>
+
+  <div class="lab" role="group" aria-labelledby="d-lb-ttl" id="d-lb">
+    <div class="lab-hd"><span class="lab-ttl" id="d-lb-ttl">Lab 39 · wireless link budget</span>
+      <span><button class="b" id="lb-rst">reset</button></span></div>
+    <div class="lab-bd">
+      <div class="ctrl">
+        <div class="fld"><label class="lbl" for="lb-pt">Pt dBm</label><input class="t" id="lb-pt" type="number" value="43" step="any"></div>
+        <div class="fld"><label class="lbl" for="lb-gt">Gt dBi</label><input class="t" id="lb-gt" type="number" value="17" step="any"></div>
+        <div class="fld"><label class="lbl" for="lb-gr">Gr dBi</label><input class="t" id="lb-gr" type="number" value="0" step="any"></div>
+        <div class="fld"><label class="lbl" for="lb-feed">feeder loss dB</label><input class="t" id="lb-feed" type="number" value="3" step="any"></div>
+        <div class="fld"><label class="lbl" for="lb-f">freq MHz</label><input class="t" id="lb-f" type="number" value="900" step="any"></div>
+        <div class="fld"><label class="lbl" for="lb-d">distance km</label><input class="t" id="lb-d" type="number" value="3" step="0.1"></div>
+        <div class="fld"><label class="lbl" for="lb-n">exponent n</label><input class="t" id="lb-n" type="number" value="3.5" step="0.1"></div>
+        <div class="fld"><label class="lbl" for="lb-bw">BW kHz</label><input class="t" id="lb-bw" type="number" value="200" step="any"></div>
+        <div class="fld"><label class="lbl" for="lb-nf">NF dB</label><input class="t" id="lb-nf" type="number" value="5" step="0.5"></div>
+        <div class="fld"><label class="lbl" for="lb-snr">required SNR dB</label><input class="t" id="lb-snr" type="number" value="9" step="0.5"></div>
+        <div class="fld"><label class="lbl" for="lb-sig">shadow σ dB</label><input class="t" id="lb-sig" type="number" value="8" step="0.5"></div>
+        <div class="fld"><label class="lbl" for="lb-avail">edge availability %</label><input class="t" id="lb-avail" type="number" value="90" step="1"></div>
+      </div>
+      <div id="lb-stage"></div>
+      <div class="out" id="lb-out" aria-live="polite" style="margin-top:10px"></div>
+    </div>
+  </div>
+
+  <details class="drill"><summary>check</summary><div class="body">
+    <div class="qa"><p class="q">Where does −174 dBm/Hz come from?</p>
+    <p class="a">Thermal noise power spectral density kT at T = 290 K. k·290 = 4×10⁻²¹ W/Hz, which in dBm is 10·log10(4×10⁻¹⁸ mW) ≈ −174 dBm/Hz.</p></div>
+    <div class="qa"><p class="q">Widening the channel from 200 kHz to 20 MHz costs how much noise?</p>
+    <p class="a">A factor of 100, so 20 dB more noise power. Capacity rises with bandwidth, but so does the noise floor, which is why wideband systems need either more power, more gain or smaller cells.</p></div>
+    <div class="qa"><p class="q">Two designs have identical received power, but one has 3 dB more noise figure. What changes?</p>
+    <p class="a">Its available SNR is 3 dB lower, so its margin drops by 3 dB and its cell radius shrinks. At n = 3.5 that is a range reduction of about 18%.</p></div>
+  </div></details>
+
+  <p class="src"><b>Further:</b> Garg ch. 10 for link analysis with worked budgets. Rackley covers the practical planning form of the same calculation.</p>
+</section>
+
+<section class="topic" id="t-modulation">
+  <h3><span class="sn">8.10</span> Modulation: bits into waveforms</h3>
+
+  <div class="callout"><span class="k">In one line</span>
+  <p>A carrier has an amplitude, a frequency and a phase; modulation is the choice of which of those to vary, and how many distinct values to allow before noise starts confusing them.</p></div>
+
+  <p>Section 8.1 reduced a radio signal to a complex number. Modulation is the map from bits to those numbers, and every scheme in use is a different set of points on the complex plane. Draw the set and you have a <strong>constellation</strong>, which is the single most useful picture in digital communication: the distance between points is your immunity to noise, and the number of points is your bit rate.</p>
+
+  <div class="tw"><table>
+    <tr><th>Scheme</th><th>Varies</th><th>Bits/symbol</th><th>Where you meet it</th></tr>
+    <tr><td>ASK / OOK</td><td>Amplitude</td><td>1</td><td>Optical links, cheap remotes. Poor on fading channels</td></tr>
+    <tr><td>BFSK</td><td>Frequency</td><td>1</td><td>Bluetooth basic rate, pagers. Constant envelope</td></tr>
+    <tr><td>BPSK</td><td>Phase, two points</td><td>1</td><td>Deep space, control channels, the most robust practical choice</td></tr>
+    <tr><td>QPSK</td><td>Phase, four points</td><td>2</td><td>Satellite, LTE control, CDMA. Twice the rate of BPSK at the same energy per bit</td></tr>
+    <tr><td>16-QAM</td><td>Amplitude and phase</td><td>4</td><td>Mid-tier Wi-Fi and LTE rates</td></tr>
+    <tr><td>64-QAM</td><td>Amplitude and phase</td><td>6</td><td>Good conditions, 802.11n onward</td></tr>
+    <tr><td>256/1024-QAM</td><td>Amplitude and phase</td><td>8 / 10</td><td>802.11ac/ax at short range with a clean channel</td></tr>
+  </table></div>
+
+  <div class="callout blue"><span class="k">Why QPSK is free and 16-QAM is not</span>
+  <p>QPSK is two independent BPSK streams, one on I and one on Q. Those axes are orthogonal, so they do not interfere, and QPSK therefore carries twice the bits of BPSK <em>at exactly the same bit error rate for a given energy per bit</em>. It is the one genuinely free lunch in the subject. Beyond four points the trick stops working: 16-QAM must pack sixteen points into the same plane, so the spacing shrinks, and you pay in required SNR for every step up. That is why the jump to QPSK is universal and the jump to 256-QAM is conditional on a good channel.</p></div>
+
+  <h4>Symbol rate, bit rate and bandwidth</h4>
+  <pre><code>bit rate R_b = R_s · log2(M)        R_s = symbols/second, M = constellation size
+
+Nyquist bandwidth for R_s symbols/s  =  R_s  (ideal)
+with raised-cosine roll-off α        =  R_s · (1 + α)
+
+spectral efficiency  η = R_b / B  =  log2(M) / (1 + α)   bit/s per Hz</code></pre>
+
+  <p>Bandwidth is set by the <em>symbol</em> rate, not the bit rate. That is why bigger constellations are the standard way to go faster in a fixed channel: you cannot widen the band, so you carry more bits per symbol. Roll-off α is the excess bandwidth a real filter needs beyond the Nyquist ideal, typically 0.2 to 0.35.</p>
+
+  <h4>Error rate, and the shape of the curve</h4>
+  <pre><code>BPSK and QPSK      P_b = Q( sqrt( 2·Eb/N0 ) )
+
+square M-QAM       P_s ≈ 4·(1 − 1/√M)·Q( sqrt( 3·Es/N0 / (M−1) ) )
+                   Es/N0 = (Eb/N0)·log2(M),   P_b ≈ P_s / log2(M) with Gray coding
+
+Q(x) = ½·erfc( x/√2 )   the tail of a Gaussian</code></pre>
+
+  <p>Plot those on a log axis and every curve has the same character: almost flat at low SNR, then a cliff. A decibel either side of the knee is the difference between a link that works and one that does not, which is why adaptive modulation exists — measure the channel, then pick the largest constellation whose cliff you are safely past.</p>
+
+  <div class="callout amber"><span class="k">Gray coding, a one-line idea worth a decibel</span>
+  <p>Assign bit patterns to constellation points so that <em>adjacent points differ in exactly one bit</em>. Noise almost always moves a received point to a neighbour rather than across the diagram, so the overwhelmingly common error corrupts a single bit instead of several. It costs nothing, it is why P_b ≈ P_s / log2(M) rather than something worse, and every practical system does it.</p></div>
+
+  <div class="lab" role="group" aria-labelledby="d-const-ttl" id="d-const">
+    <div class="lab-hd"><span class="lab-ttl" id="d-const-ttl">Lab 40 · constellations and the error cliff</span>
+      <span><button class="b" id="cn-new">new noise</button><button class="b" id="cn-rst">reset</button></span></div>
+    <div class="lab-bd">
+      <div class="ctrl">
+        <div class="fld"><label class="lbl" for="cn-mod">modulation</label>
+          <select class="t" id="cn-mod"><option value="2">BPSK</option><option value="4" selected>QPSK</option>
+          <option value="16">16-QAM</option><option value="64">64-QAM</option><option value="256">256-QAM</option></select></div>
+        <div class="fld"><label class="lbl" for="cn-ebn0">Eb/N0 dB</label><input class="t" id="cn-ebn0" type="number" value="10" step="0.5"></div>
+        <div class="fld"><label class="lbl" for="cn-rs">symbol rate kBd</label><input class="t" id="cn-rs" type="number" value="270" step="any"></div>
+        <div class="fld"><label class="lbl" for="cn-a">roll-off α</label><input class="t" id="cn-a" type="number" value="0.35" step="0.05"></div>
+      </div>
+      <div id="cn-stage"></div>
+      <div class="out" id="cn-out" aria-live="polite" style="margin-top:10px"></div>
+    </div>
+  </div>
+
+  <details class="deriv"><summary>the algebra: why QPSK costs nothing over BPSK</summary><div class="body">
+    <p>Write a QPSK symbol as <code>s = (±1 ± j)·A/√2</code>. The I and Q components are independent, each carrying one bit at amplitude <code>A/√2</code>, and the noise on I is independent of the noise on Q. A matched filter on the I axis therefore sees exactly the BPSK problem with energy <code>Es/2</code> per bit.</p>
+    <pre><code>QPSK: Es = 2·Eb  (two bits per symbol)
+      per-axis energy = Es/2 = Eb
+      → P_b = Q(sqrt(2·Eb/N0)), identical to BPSK</code></pre>
+    <p>The symbol error rate is worse, because a symbol is wrong if either axis is wrong: <code>P_s = 1 − (1−P_b)² ≈ 2P_b</code>. But the <em>bit</em> error rate is unchanged, and bits are what you are paid for. The cost is bandwidth-neutral too, since one QPSK symbol occupies the same spectrum as one BPSK symbol. Doubling again to 8-PSK breaks the pattern because the points must now share the plane rather than split into orthogonal axes.</p>
+  </div></details>
+
+  <details class="drill"><summary>check</summary><div class="body">
+    <div class="qa"><p class="q">A 20 MHz channel with α = 0.25 running 64-QAM. Rough bit rate?</p>
+    <p class="a">R_s ≈ B/(1+α) = 16 MBd; 64-QAM carries 6 bits/symbol, so about 96 Mbit/s before coding and overheads.</p></div>
+    <div class="qa"><p class="q">Why does doubling constellation size not double throughput in practice?</p>
+    <p class="a">It doubles bits per symbol only if the SNR supports it. Each step up needs roughly 6 dB more SNR for the same error rate, and if the channel cannot supply that, the error rate climbs and retransmissions eat the gain.</p></div>
+    <div class="qa"><p class="q">Which of ASK, FSK and PSK is worst on a fading channel, and why?</p>
+    <p class="a">ASK. It encodes information in amplitude, and fading is precisely a random change in amplitude, so the channel corrupts the very quantity carrying the data. FSK and PSK survive amplitude variation far better; FSK additionally has a constant envelope, which suits cheap non-linear amplifiers.</p></div>
+  </div></details>
+
+  <p class="src"><b>Further:</b> Goldsmith ch. 5 for modulation and error probability derived together. Garg ch. 9 for the same material with worked numbers.</p>
+</section>
+
+<section class="topic" id="t-mfsk">
+  <h3><span class="sn">8.11</span> Orthogonal signalling and MFSK</h3>
+
+  <div class="callout"><span class="k">In one line</span>
+  <p>Instead of packing more points into the same space, spend bandwidth to spread them apart: M-ary FSK trades spectrum for power, which is the opposite bargain to QAM and the right one when power is the scarce thing.</p></div>
+
+  <p>QAM makes symbols closer together to carry more bits in fixed bandwidth. Orthogonal signalling does the reverse. It uses M waveforms that are mutually orthogonal — their inner product is zero — so no matter how many you add, they never crowd each other. The price is that each new waveform needs its own slice of spectrum.</p>
+
+  <pre><code>MFSK: M tones, one per symbol, carrying log2(M) bits
+
+orthogonality requires tone spacing Δf = k/(2T_s)  coherent
+                                       = k/T_s      non-coherent
+
+bandwidth  B ≈ M·Δf,  so B grows LINEARLY with M
+bit rate   R_b = log2(M)/T_s,  so rate grows only LOGARITHMICALLY</code></pre>
+
+  <div class="tw"><table>
+    <tr><th></th><th>M-QAM</th><th>M-FSK</th></tr>
+    <tr><td>As M grows</td><td>Points crowd together</td><td>Points stay orthogonal</td></tr>
+    <tr><td>Bandwidth</td><td>Constant</td><td>Grows with M</td></tr>
+    <tr><td>Required Eb/N0</td><td>Rises</td><td>Falls, toward the Shannon limit</td></tr>
+    <tr><td>Spectral efficiency</td><td>High</td><td>Low, and falling</td></tr>
+    <tr><td>Called</td><td>Bandwidth-efficient</td><td>Power-efficient</td></tr>
+    <tr><td>Suits</td><td>Cellular, Wi-Fi: spectrum is scarce</td><td>Deep space, military: power and range are scarce</td></tr>
+  </table></div>
+
+  <div class="callout blue"><span class="k">The limit this approaches</span>
+  <p>As M → ∞ the required Eb/N0 for reliable communication falls toward <strong>−1.59 dB</strong>, the absolute Shannon limit for infinite bandwidth. Orthogonal signalling is one of the few constructions that actually reaches it, and it does so by consuming unbounded spectrum to get there. That number is worth remembering as the floor beneath every link budget: no scheme, however clever, communicates reliably below it.</p></div>
+
+  <p>Non-coherent detection matters here too. A receiver that measures energy in each tone rather than tracking phase is far simpler and immune to phase noise, at a cost of roughly 1 dB. That is why FSK dominates cheap and rugged applications, and why Bluetooth's basic rate uses GFSK — a Gaussian-filtered FSK that keeps the envelope constant and the spectrum tidy.</p>
+
+  <div class="lab" role="group" aria-labelledby="d-mfsk-ttl" id="d-mfsk">
+    <div class="lab-hd"><span class="lab-ttl" id="d-mfsk-ttl">Lab 41 · bandwidth against power</span>
+      <span><button class="b" id="mf-rst">reset</button></span></div>
+    <div class="lab-bd">
+      <div class="ctrl">
+        <div class="fld"><label class="lbl" for="mf-m">M (tones)</label>
+          <select class="t" id="mf-m"><option value="2">2</option><option value="4">4</option>
+          <option value="8" selected>8</option><option value="16">16</option><option value="32">32</option><option value="64">64</option></select></div>
+        <div class="fld"><label class="lbl" for="mf-rs">symbol rate kBd</label><input class="t" id="mf-rs" type="number" value="100" step="any"></div>
+        <div class="fld"><label class="lbl" for="mf-pe">target symbol error</label><input class="t" id="mf-pe" type="number" value="0.001" step="any"></div>
+      </div>
+      <div id="mf-stage"></div>
+      <div class="out" id="mf-out" aria-live="polite" style="margin-top:10px"></div>
+    </div>
+  </div>
+
+  <details class="drill"><summary>check</summary><div class="body">
+    <div class="qa"><p class="q">Why does MFSK need less power per bit as M grows, when QAM needs more?</p>
+    <p class="a">MFSK waveforms stay orthogonal however many you add, so the decision distance never shrinks; adding tones adds bandwidth, not crowding. QAM points share a fixed plane, so more points means less spacing and more required SNR.</p></div>
+    <div class="qa"><p class="q">Where would you actually choose 64-FSK?</p>
+    <p class="a">Somewhere spectrum is plentiful and power is not: a deep-space probe, or a low-rate link where range matters far more than throughput. Never in a cellular band.</p></div>
+  </div></details>
+
+  <p class="src"><b>Further:</b> Goldsmith ch. 5.4 on M-ary signalling and the power/bandwidth plane.</p>
+</section>
+
+
+<section class="topic" id="t-spread">
+  <h3><span class="sn">8.12</span> Spread spectrum</h3>
+
+  <div class="callout"><span class="k">In one line</span>
+  <p>Deliberately smear a narrow signal across a far wider band using a code the receiver knows; the receiver's despreading collapses the wanted signal back and simultaneously spreads everything else, which is where the interference rejection comes from.</p></div>
+
+  <p>Shannon says capacity rises with bandwidth, so using more bandwidth than the data needs looks wasteful. Spread spectrum does it anyway, because what you buy is not capacity but <em>resistance</em>: to jamming, to narrowband interference, to multipath, and to other users sharing the same band.</p>
+
+  <h4>Direct sequence</h4>
+  <p>Multiply each data bit by a fast pseudo-random <strong>chip</strong> sequence. If there are N chips per bit, the signal now occupies roughly N times the bandwidth at 1/N of the power spectral density — it can sit below the noise floor and still be recoverable.</p>
+
+  <pre><code>processing gain  G_p = N = B_spread / B_data
+                 G_p(dB) = 10·log10(N)
+
+at the receiver:  multiply by the same sequence again
+                  wanted signal:  c(t)·c(t) = 1     → collapses back to narrowband
+                  interferer:     j(t)·c(t)         → spread across the wide band
+                  then filter narrowly: most of the interferer is filtered away</code></pre>
+
+  <div class="callout blue"><span class="k">Why despreading rejects a jammer</span>
+  <p>The receiver applies the same code twice in effect, and since chips are ±1, the code cancels itself on the wanted signal. Anything that did <em>not</em> arrive with that code — a narrowband jammer, another user's signal, a delayed multipath copy — gets multiplied by a pseudo-random sequence for the first time and is smeared across the whole spread band. The narrow filter that follows keeps 1/N of it. The jammer is suppressed by exactly the processing gain, which is why G_p is sometimes called jamming margin.</p></div>
+
+  <p>The same mechanism handles multipath. A reflection delayed by more than one chip duration correlates poorly with the code, so it appears as noise rather than interference — and a <strong>rake receiver</strong> goes further, assigning a correlator finger to each significant path and combining them, turning multipath from an impairment into a diversity gain. That is a genuinely elegant inversion and it is why CDMA systems tolerated delay spread that would have crippled a narrowband system.</p>
+
+  <h4>Frequency hopping</h4>
+  <p>The other route: keep the signal narrow but move it, hopping across a set of channels on a schedule both ends know. <strong>Fast hopping</strong> changes frequency several times per symbol, <strong>slow hopping</strong> sends several symbols per hop. A narrowband jammer or an interfering system now only corrupts the hops that land on it, and coding across hops repairs the rest. Bluetooth hops 1600 times a second across 79 channels, and its adaptive variant simply removes channels that Wi-Fi is occupying.</p>
+
+  <div class="callout amber"><span class="k">The near-far problem</span>
+  <p>Codes are only approximately orthogonal once signals arrive at different times and powers. A user standing next to the base station can drown a user at the cell edge even with a perfect code, because the correlation sidelobes of a very strong signal exceed the peak of a very weak one. The answer is <strong>fast, tight power control</strong> — CDMA systems run it hundreds of times per second — and it is the reason a CDMA network is far more sensitive to power control failure than a TDMA one. Section 8.15 returns to this when CDMA appears as a multiple-access scheme.</p></div>
+
+  <div class="lab" role="group" aria-labelledby="d-dsss-ttl" id="d-dsss">
+    <div class="lab-hd"><span class="lab-ttl" id="d-dsss-ttl">Lab 42 · direct sequence spreading and a jammer</span>
+      <span><button class="b" id="ds-new">new data</button><button class="b" id="ds-rst">reset</button></span></div>
+    <div class="lab-bd">
+      <div class="ctrl">
+        <div class="fld"><label class="lbl" for="ds-n">chips per bit</label><input class="t" id="ds-n" type="number" value="16" min="2" max="64"></div>
+        <div class="fld"><label class="lbl" for="ds-j">jammer power dB</label><input class="t" id="ds-j" type="number" value="10" step="1"></div>
+        <div class="fld"><label class="lbl" for="ds-rb">data rate kbit/s</label><input class="t" id="ds-rb" type="number" value="9.6" step="any"></div>
+      </div>
+      <div id="ds-stage"></div>
+      <div class="out" id="ds-out" aria-live="polite" style="margin-top:10px"></div>
+    </div>
+  </div>
+
+  <details class="drill"><summary>check</summary><div class="body">
+    <div class="qa"><p class="q">Does spreading improve performance against thermal noise?</p>
+    <p class="a">No. White noise is already spread across all frequencies, so despreading affects signal and noise identically and Eb/N0 is unchanged. Spreading helps against <em>structured</em> interference: jammers, other users, narrowband systems.</p></div>
+    <div class="qa"><p class="q">A system spreads 9.6 kbit/s to 1.23 Mchip/s. Jamming margin?</p>
+    <p class="a">G_p = 1.23e6/9600 = 128, which is 21 dB. That is the IS-95 CDMA figure.</p></div>
+    <div class="qa"><p class="q">Why is a rake receiver possible in DSSS but not in narrowband?</p>
+    <p class="a">Because paths separated by more than a chip duration decorrelate, so each is separately identifiable by its delay. In a narrowband system the paths arrive within one symbol and sum into a single unresolvable fade.</p></div>
+  </div></details>
+
+  <p class="src"><b>Further:</b> Garg ch. 6 for spread spectrum and CDMA fundamentals. Molisch ch. 18 for the rake receiver.</p>
+</section>
+
+<section class="topic" id="t-ofdm">
+  <h3><span class="sn">8.13</span> OFDM</h3>
+
+  <div class="callout"><span class="k">In one line</span>
+  <p>Section 8.6 showed that a wide signal meets a frequency-selective channel and needs a punishing equaliser; OFDM sidesteps it by making hundreds of signals so narrow that each sees a flat channel, and undoing each with a single multiply.</p></div>
+
+  <p>This is the payoff for the delay-spread material. Recall the problem: push the symbol rate up and the symbol duration eventually falls below the channel's delay spread, so echoes of the previous symbol land on the current one. The equaliser needed grows with the number of overlapping symbols, and by the tens of megabits it is unaffordable.</p>
+
+  <h4>The idea, and the orthogonality that makes it work</h4>
+  <p>Split the band into N subcarriers, each carrying a symbol N times longer. Each subcarrier is now much narrower than the coherence bandwidth, so each sees flat fading. Crucially the subcarriers are spaced so that they <em>overlap</em> in frequency yet do not interfere:</p>
+
+  <pre><code>subcarrier spacing  Δf = 1 / T_u        T_u = useful symbol duration
+
+at the peak of subcarrier k, every other subcarrier is at a null
+→ they overlap by 50% and still integrate to zero against each other</code></pre>
+
+  <p>That is the "orthogonal" in OFDM, and it is why the scheme is about 50% more spectrally efficient than a bank of guard-banded filters. The subcarriers are not generated by N oscillators — that would be absurd — but by an <strong>inverse FFT</strong>, which produces exactly that sum of orthogonal tones in one operation. OFDM became practical the moment the FFT became cheap, which is why an idea from the 1960s deployed in the 1990s.</p>
+
+  <h4>The cyclic prefix, which is where the delay spread goes</h4>
+  <p>Orthogonality survives a multipath channel only if each symbol looks periodic to the receiver. So a <strong>guard interval</strong> is inserted between symbols and filled with a copy of the symbol's own tail — the cyclic prefix.</p>
+
+  <pre><code>T_g > delay spread     otherwise the previous symbol leaks in: ISI
+                       and orthogonality breaks: ICI between subcarriers
+
+overhead = T_g / (T_u + T_g)     pure loss, so T_g is chosen as small as
+                                 the deployment's delay spread allows</code></pre>
+
+  <div class="tw"><table>
+    <tr><th>System</th><th>Δf</th><th>T_u</th><th>Cyclic prefix</th></tr>
+    <tr><td>802.11a/g/n (20 MHz)</td><td>312.5 kHz</td><td>3.2 µs</td><td>0.8 µs (0.4 µs short GI)</td></tr>
+    <tr><td>LTE (normal CP)</td><td>15 kHz</td><td>66.7 µs</td><td>≈ 4.7 µs</td></tr>
+    <tr><td>LTE (extended CP)</td><td>15 kHz</td><td>66.7 µs</td><td>≈ 16.7 µs, for large cells</td></tr>
+    <tr><td>5G NR</td><td>15–240 kHz, scalable</td><td>scales inversely</td><td>scales with Δf</td></tr>
+  </table></div>
+
+  <p>5G's scalable numerology is the interesting entry. A large rural cell has long delay spread and slow mobility, so it wants narrow subcarriers and a long prefix. A millimetre-wave small cell has tiny delay spread and severe Doppler, so it wants the opposite. NR lets the same air interface choose.</p>
+
+  <div class="callout red"><span class="k">The cost: peak-to-average power ratio</span>
+  <p>An OFDM symbol is the sum of N independently modulated subcarriers. Occasionally their phases align and the instantaneous amplitude reaches N times the average, so the worst-case PAPR is 10·log10(N) dB — around 21 dB for 128 subcarriers. A power amplifier must either be backed off to stay linear, wasting most of its capability, or it clips and sprays distortion into neighbouring channels. This is the single biggest practical objection to OFDM, it is why handset <em>uplinks</em> in LTE use SC-FDMA instead, and it is why PAPR reduction is a small industry of its own.</p></div>
+
+  <div class="lab" role="group" aria-labelledby="d-ofdm-ttl" id="d-ofdm">
+    <div class="lab-hd"><span class="lab-ttl" id="d-ofdm-ttl">Lab 43 · subcarriers, cyclic prefix and PAPR</span>
+      <span><button class="b on" id="of-spec">spectrum</button><button class="b" id="of-time">time and CP</button><button class="b" id="of-rst">reset</button></span></div>
+    <div class="lab-bd">
+      <div class="ctrl">
+        <div class="fld"><label class="lbl" for="of-bw">bandwidth MHz</label><input class="t" id="of-bw" type="number" value="20" step="any"></div>
+        <div class="fld"><label class="lbl" for="of-n">subcarriers</label><input class="t" id="of-n" type="number" value="64" min="4" max="2048"></div>
+        <div class="fld"><label class="lbl" for="of-cp">cyclic prefix µs</label><input class="t" id="of-cp" type="number" value="0.8" step="0.1"></div>
+        <div class="fld"><label class="lbl" for="of-ds">delay spread µs</label><input class="t" id="of-ds" type="number" value="0.5" step="0.1"></div>
+      </div>
+      <div id="of-stage"></div>
+      <div class="out" id="of-out" aria-live="polite" style="margin-top:10px"></div>
+    </div>
+  </div>
+
+  <h4>OFDM against CDMA</h4>
+  <div class="tw"><table>
+    <tr><th></th><th>OFDM</th><th>CDMA</th></tr>
+    <tr><td>Handles delay spread by</td><td>Making symbols long, plus a cyclic prefix</td><td>Resolving paths and combining them in a rake</td></tr>
+    <tr><td>Users separated by</td><td>Subcarriers and time slots (OFDMA)</td><td>Codes, all sharing the whole band</td></tr>
+    <tr><td>Interference within a cell</td><td>None by construction: orthogonal</td><td>Every other user contributes; needs power control</td></tr>
+    <tr><td>Frequency-selective fading</td><td>An advantage: schedule users onto their good subcarriers</td><td>Averaged over the whole band</td></tr>
+    <tr><td>Main weakness</td><td>PAPR, sensitivity to frequency offset and Doppler</td><td>Near-far, soft capacity limit</td></tr>
+  </table></div>
+
+  <p>The scheduling row is the one that decided the argument. Because OFDM's subcarriers fade independently, a base station that knows the channel can give each user the subcarriers that happen to be good for them right now — <strong>multi-user diversity</strong>, turning frequency selectivity from an impairment into a resource. CDMA has nothing equivalent, and that is a large part of why 4G moved to OFDMA.</p>
+
+  <details class="drill"><summary>check</summary><div class="body">
+    <div class="qa"><p class="q">Why does OFDM need a cyclic prefix rather than an empty guard interval?</p>
+    <p class="a">An empty guard would stop inter-symbol interference but would break orthogonality, because the receiver's integration window would no longer see a whole number of cycles of each subcarrier. Copying the tail makes the symbol look periodic over the window, which preserves orthogonality and turns the channel into a simple per-subcarrier multiply.</p></div>
+    <div class="qa"><p class="q">Delay spread is 2 µs and your prefix is 0.8 µs. What happens?</p>
+    <p class="a">Both ISI and ICI. Energy from the previous symbol enters the window and subcarriers stop being orthogonal, so errors appear across all of them and no equaliser per subcarrier can fix it. You need a longer prefix, which means the extended-CP configuration and more overhead.</p></div>
+    <div class="qa"><p class="q">Why does LTE use OFDMA down and SC-FDMA up?</p>
+    <p class="a">PAPR. The base station can afford a large linear amplifier; a battery-powered handset cannot. SC-FDMA has a much lower peak-to-average ratio, so the handset's amplifier runs closer to saturation and wastes less power.</p></div>
+  </div></details>
+
+  <p class="src"><b>Further:</b> Goldsmith ch. 12 on multicarrier modulation. Molisch ch. 19 for OFDM including PAPR and synchronisation.</p>
+</section>
+
+<section class="topic" id="t-conv">
+  <h3><span class="sn">8.14</span> Convolutional codes and the Viterbi decoder</h3>
+
+  <div class="callout"><span class="k">In one line</span>
+  <p>Instead of adding parity to a block, run the bit stream through a shift register so every output depends on the last few inputs; decoding is then a search for the most likely path through a trellis, and Viterbi finds it without examining every path.</p></div>
+
+  <p>Every mechanism so far has fought the channel with power, bandwidth or diversity. Coding fights it with redundancy, and convolutional coding is the form that dominated wireless for thirty years because it suits a continuous stream and pairs perfectly with soft decisions from the demodulator.</p>
+
+  <h4>The encoder</h4>
+  <p>A rate 1/2, constraint length 3 encoder holds the current bit and the two before it, and computes two outputs from different taps:</p>
+
+  <pre><code>state = (p1, p2)    the two previous bits
+input = m
+
+X1 = m ⊕ p1 ⊕ p2          generator 111 = 7 octal
+X2 = m ⊕ p2               generator 101 = 5 octal
+
+output = X1 X2            two bits out per bit in → rate 1/2
+next state = (m, p1)      the register shifts right</code></pre>
+
+  <p>Three parameters describe any convolutional code. The <strong>code rate</strong> k/n is bits in over bits out. The <strong>constraint length</strong> K is how many input bits influence an output, here 3. And the <strong>generator polynomials</strong> say which register taps feed each output. Larger K gives stronger codes and exponentially more decoder work, since the trellis has 2<sup>K−1</sup> states.</p>
+
+  <div class="callout amber"><span class="k">A longer constraint length is not faster decoding</span>
+  <p>It is tempting to read "more constraint" as "more information, so easier". The opposite holds: the decoder's work is proportional to the number of states, which doubles with every increment of K. K = 7 with 64 states is the practical ceiling for Viterbi in most hardware, and it is exactly what GSM, 802.11 and satellite links converged on.</p></div>
+
+  <div class="lab" role="group" aria-labelledby="d-conv-ttl" id="d-conv">
+    <div class="lab-hd"><span class="lab-ttl" id="d-conv-ttl">Lab 44 · convolutional encoder and its trellis</span>
+      <span><button class="b" id="cv-step">step ▸</button><button class="b" id="cv-all">encode all</button><button class="b" id="cv-rst">reset</button></span></div>
+    <div class="lab-bd">
+      <div class="ctrl">
+        <div class="fld" style="max-width:none;flex:1 1 16rem">
+          <label class="lbl" for="cv-in">message bits</label><input class="t" id="cv-in" value="1011000"></div>
+      </div>
+      <div id="cv-stage"></div>
+      <div class="out" id="cv-out" aria-live="polite" style="margin-top:10px"></div>
+    </div>
+  </div>
+
+  <h4>Decoding: the trellis and the survivor</h4>
+  <p>Draw the states down the page and time across it. Each state has two departing edges, one per possible input bit, labelled with the output that edge emits. Any message is a path through that <strong>trellis</strong>, and decoding is the question: given the received bits, which path did the transmitter most likely take?</p>
+
+  <p>The brute-force answer compares all 2<sup>L</sup> paths, which is hopeless. Viterbi's insight is that at every state, at every time step, only <em>one</em> arriving path can possibly be part of the eventual best path — the one with the lower accumulated distance. Every other path into that state can be discarded immediately and permanently.</p>
+
+  <ol>
+    <li>For each state, compute the branch metric for both incoming edges: the Hamming distance between what that edge emits and what was received.</li>
+    <li>Add each to the accumulated metric of the state it came from.</li>
+    <li>Keep the smaller. That is the <strong>survivor</strong>; discard the other.</li>
+    <li>At the end, trace the survivor back from the state with the lowest metric.</li>
+  </ol>
+
+  <p>The work per step is therefore proportional to the number of states, not to the message length. That is the whole trick, and it turns an exponential search into a linear one.</p>
+
+  <div class="lab" role="group" aria-labelledby="d-vit-ttl" id="d-vit">
+    <div class="lab-hd"><span class="lab-ttl" id="d-vit-ttl">Lab 45 · Viterbi decoding, step by step</span>
+      <span><button class="b" id="vt-step">step ▸</button><button class="b" id="vt-all">decode</button><button class="b" id="vt-err">flip a bit</button><button class="b" id="vt-rst">reset</button></span></div>
+    <div class="lab-bd">
+      <div class="ctrl">
+        <div class="fld" style="max-width:none;flex:1 1 14rem">
+          <label class="lbl" for="vt-in">message bits</label><input class="t" id="vt-in" value="10110"></div>
+      </div>
+      <div id="vt-stage"></div>
+      <div class="out" id="vt-out" aria-live="polite" style="margin-top:10px"></div>
+    </div>
+  </div>
+
+  <div class="callout blue"><span class="k">Soft decision, and the 2 dB that comes free</span>
+  <p>A hard-decision decoder is told "that bit was a 1". A soft-decision decoder is told "that was probably a 1, confidence 0.6" — the demodulator's raw value rather than its verdict. Viterbi accepts either: replace Hamming distance with Euclidean distance and everything else is identical. Keeping the confidence is worth roughly <strong>2 dB</strong>, which is an enormous return for a change that costs no bandwidth and no extra transmit power. It is why demodulators in real systems are built never to throw that information away.</p></div>
+
+  <h4>Two companions you will always see alongside</h4>
+  <p><strong>Puncturing</strong> deliberately deletes some coded bits to a fixed pattern, raising the rate from 1/2 to 2/3 or 3/4 without changing the encoder or decoder — the decoder simply treats the missing bits as zero-confidence erasures. This is how one hardware core serves many rates, and it is exactly how 802.11 and LTE adapt their coding to the channel.</p>
+  <p><strong>Interleaving</strong> scrambles the bit order before transmission and unscrambles after. Convolutional codes correct scattered errors well and burst errors badly, and fading produces bursts. Interleaving spreads a burst across many codewords so each sees a few correctable errors. Section 8.7's average fade duration is what sets the interleaver depth: it must exceed a typical fade, which is why a stationary user in a long fade defeats it.</p>
+
+  <p>Modern systems have largely moved on — turbo codes in 3G and 4G, LDPC and polar codes in 5G — but all of them are decoded by iterative algorithms built on the same soft-information idea, and Viterbi remains in every Wi-Fi chip and every GSM handset.</p>
+
+  <details class="drill"><summary>check</summary><div class="body">
+    <div class="qa"><p class="q">Why does the trellis for a K = 7 code have 64 states?</p>
+    <p class="a">The state is the K−1 previous input bits, so there are 2^(K−1) = 2^6 = 64 of them.</p></div>
+    <div class="qa"><p class="q">What exactly does Viterbi discard, and why is it safe?</p>
+    <p class="a">At each state and time step it keeps only the lower-metric incoming path. It is safe because any continuation is available equally to both paths, so the one that is already worse can never overtake — its total will remain larger whatever follows.</p></div>
+    <div class="qa"><p class="q">Interleaving adds latency and no redundancy. Why bother?</p>
+    <p class="a">Because the code's weakness is bursts and the channel's habit is bursts. Spreading a fade's errors across many codewords converts one uncorrectable burst into several correctable scatterings. The cost is delay equal to the interleaver depth, which is why voice systems keep it short.</p></div>
+  </div></details>
+
+  <p class="src"><b>Further:</b> Garg ch. 8 for convolutional coding and Viterbi with worked trellises. Goldsmith ch. 8 for coding on fading channels, including interleaving depth.</p>
+</section>
+
 <section class="topic" id="t-wifi">
-  <h3>8.1 · 802.11</h3>
+  <h3><span class="sn">8.15</span> 802.11</h3>
   <p class="sig">one line · avoid collisions rather than detect them, and acknowledge everything</p>
 
   <p>Three facts make radio structurally unlike Ethernet. A radio cannot hear while transmitting. Two stations may both reach the access point without hearing each other, which is the <b>hidden terminal</b>. And a station may defer needlessly because it hears a transmission that would not have collided at the receiver, which is the <b>exposed terminal</b>.</p>
@@ -2398,7 +3510,7 @@ server:   now has the whole request, replies</code></pre>
 </section>
 
 <section class="topic" id="t-cellular">
-  <h3>8.2 · <abbr tabindex="0" title="Global System for Mobile Communications">GSM</abbr> <span class="expand">(Global System for Mobile Communications)</span> to 5G</h3>
+  <h3><span class="sn">8.16</span> <abbr tabindex="0" title="Global System for Mobile Communications">GSM</abbr> <span class="expand">(Global System for Mobile Communications)</span> to 5G</h3>
   <p class="sig">one line · reuse scarce spectrum by dividing space into cells</p>
 
   <p>Limit each base station's power and the same frequencies can be reused a few cells away, with handover as a device moves. Everything since has been refinement of that.</p>
@@ -2527,7 +3639,7 @@ server:   now has the whole request, replies</code></pre>
   <p>Below is a real-shaped 74-byte frame: Ethernet, IPv4, <abbr tabindex="0" title="Transmission Control Protocol">TCP</abbr> <span class="expand">(Transmission Control Protocol)</span>, with the start of an <abbr tabindex="0" title="Hypertext Transfer Protocol">HTTP</abbr> <span class="expand">(Hypertext Transfer Protocol)</span> request. Click any byte and the panel names the field, gives its value, and says what the value means. Toggle the layer buttons to colour one header at a time.</p>
 
   <div class="lab" role="group" aria-labelledby="d-hex-ttl" id="d-hex">
-    <div class="lab-hd"><span class="lab-ttl" id="d-hex-ttl">Lab 32 · packet decoder</span>
+    <div class="lab-hd"><span class="lab-ttl" id="d-hex-ttl">Lab 46 · packet decoder</span>
       <span><button class="b on" aria-pressed="true" id="hx-all">all</button><button class="b" aria-pressed="false" id="hx-eth">eth</button><button class="b" aria-pressed="false" id="hx-ip">ip</button><button class="b" aria-pressed="false" id="hx-tcp">tcp</button><button class="b" aria-pressed="false" id="hx-pay">payload</button></span></div>
     <div class="lab-bd">
       <div class="ctrl">
@@ -2596,7 +3708,7 @@ ss -tanp | head -30</code></pre>
   <p class="sig">one line · everything in this notebook happens in the next two seconds</p>
 
   <div class="lab" role="group" aria-labelledby="d-journey-ttl" id="d-journey">
-    <div class="lab-hd"><span class="lab-ttl" id="d-journey-ttl">Lab 33 · full-stack trace</span>
+    <div class="lab-hd"><span class="lab-ttl" id="d-journey-ttl">Lab 47 · full-stack trace</span>
       <span><button class="b" id="j-back">◂</button><button class="b" id="j-step">step ▸</button><button class="b" id="j-play">play</button><button class="b" id="j-reset">reset</button></span></div>
     <div class="lab-bd">
       <div class="ctrl"><div class="fld"><label class="lbl" for="j-url">url</label><input class="t" id="j-url" value="https://www.example.com/index.html" style="flex:1;min-width:14rem"></div></div>
@@ -2706,8 +3818,26 @@ function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
 (function(){
   var scroller=$("idxscroll"), menu=$("idxmenu");
   if(!scroller||!menu)return;
-  var parts=[].slice.call(document.querySelectorAll("div.part"));
   var openFor=null;
+
+  /* the wheel over the index bar slides it sideways; everywhere else the page
+     scrolls as normal. only swallow the event while there is somewhere to go,
+     so reaching either end hands the gesture back to the page. */
+  scroller.addEventListener("wheel",function(e){
+    var d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
+    if(!d)return;
+    var max=scroller.scrollWidth-scroller.clientWidth;
+    if(max<=0)return;
+    var at=scroller.scrollLeft;
+    if((d<0&&at<=0)||(d>0&&at>=max-1))return;   /* at the end: let the page take it */
+    e.preventDefault();
+    var prev=scroller.style.scrollBehavior;
+    scroller.style.scrollBehavior="auto";        /* smooth would lag a wheel */
+    scroller.scrollLeft=Math.max(0,Math.min(max,at+d));
+    scroller.style.scrollBehavior=prev||"";
+    if(openFor)closeMenu();                      /* the dropdown is positioned, so drop it */
+  },{passive:false});
+  var parts=[].slice.call(document.querySelectorAll("div.part"));
 
   parts.forEach(function(p){
     var numEl=p.querySelector(".part-num"), h2=p.querySelector("h2");
@@ -2780,6 +3910,7 @@ function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
   /* highlight the part you are in, and keep it visible in the scroller */
   var items=[].slice.call(scroller.children);
   var io=new IntersectionObserver(function(entries){
+    if(document.documentElement.getAttribute("data-view")==="chapter")return;
     entries.forEach(function(en){
       if(!en.isIntersecting)return;
       items.forEach(function(it){
@@ -2795,9 +3926,148 @@ function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
     });
   },{rootMargin:"-45% 0px -50% 0px",threshold:0});
   parts.forEach(function(p){ if(p.id)io.observe(p); });
+  /* in chapter view the active item is set by the navigator, not by scrolling */
+  var _origCb=null;
 
   addEventListener("scroll",function(){var d=document.documentElement;
-    $("prog").style.width=(d.scrollTop/(d.scrollHeight-d.clientHeight)*100)+"%";},{passive:true});
+    var span=d.scrollHeight-d.clientHeight;
+    $("prog").style.width=(span>0?(d.scrollTop/span*100):0)+"%";},{passive:true});
+})();
+
+/* ===== chapter navigation =====
+   Two reading modes over the same single file:
+     chapter  — one part visible at a time, deep-linkable, with its own contents
+     scroll   — the original continuous page
+   The hash is the source of truth, so back/forward and shared links both work. */
+(function(){
+  var root=document.documentElement;
+  var parts=[].slice.call(document.querySelectorAll("div.part"));
+  if(!parts.length)return;
+  var byId={},order=[];
+  parts.forEach(function(p){ if(p.id){byId[p.id]=p;order.push(p.id);} });
+
+  /* which part contains a given section id */
+  var partOfSection={};
+  parts.forEach(function(p){
+    [].slice.call(p.querySelectorAll("section.topic")).forEach(function(s){
+      if(s.id) partOfSection[s.id]=p.id;
+    });
+  });
+
+  function title(p){var h=p.querySelector("h2");return h?h.textContent.trim():p.id;}
+  function numOf(p){var n=p.querySelector(".part-num");return n?n.textContent.replace(/[^0-9]/g,""):"";}
+
+  /* ---- per-chapter contents card, built once ---- */
+  parts.forEach(function(p){
+    var subs=[].slice.call(p.querySelectorAll("section.topic")).map(function(s){
+      var h3=s.querySelector("h3"); if(!h3||!s.id)return null;
+      var snEl=h3.querySelector(".sn");
+      var sn=snEl?snEl.textContent.trim():"";
+      var label=h3.textContent.replace(sn,"").replace(/^[\s·.]+/,"").trim();
+      return {id:s.id,sn:sn,label:label};
+    }).filter(Boolean);
+    if(subs.length<2)return;
+    var box=document.createElement("div");
+    box.className="chaptoc";
+    var html='<span class="k">in this chapter</span><ol>';
+    subs.forEach(function(s){
+      html+='<li><a href="#'+s.id+'"><span class="n">'+esc(s.sn||"·")+'</span>'+esc(s.label)+'</a></li>';
+    });
+    box.innerHTML=html+'</ol>';
+    var sub=p.querySelector(".part-sub");
+    if(sub&&sub.parentNode) sub.parentNode.insertBefore(box,sub.nextSibling);
+    else p.insertBefore(box,p.children[1]||null);
+  });
+
+  /* ---- prev / next footer, one per part ---- */
+  parts.forEach(function(p,i){
+    var nav=document.createElement("div");
+    nav.className="chapnav";
+    var prev=order[i-1]?byId[order[i-1]]:null, next=order[i+1]?byId[order[i+1]]:null;
+    var html="";
+    if(prev) html+='<a class="prev" href="#'+prev.id+'"><span class="dir">\u25c2 previous</span>'+
+                   '<span class="ttl">'+esc(numOf(prev)+" "+title(prev))+'</span></a>';
+    else html+='<span class="spacer"></span>';
+    if(next) html+='<a class="next" href="#'+next.id+'"><span class="dir">next \u25b8</span>'+
+                   '<span class="ttl">'+esc(numOf(next)+" "+title(next))+'</span></a>';
+    else html+='<span class="spacer"></span>';
+    nav.innerHTML=html;
+    p.appendChild(nav);
+  });
+
+  /* ---- view state ---- */
+  function view(){ return root.getAttribute("data-view")==="scroll"?"scroll":"chapter"; }
+  function setView(v,persist){
+    root.setAttribute("data-view",v);
+    var b=document.getElementById("viewtog");
+    if(b){
+      b.setAttribute("aria-pressed",v==="scroll"?"true":"false");
+      b.setAttribute("aria-label",v==="scroll"?"Switch to chapter view":"Switch to one continuous page");
+      var sr=document.getElementById("vt-sr");
+      if(sr)sr.textContent=v==="scroll"?"continuous page":"chapter view";
+    }
+    if(persist){try{localStorage.setItem("nb-view",v);}catch(e){}}
+    if(v==="chapter") show(current||order[0],false);
+    else { parts.forEach(function(p){p.classList.remove("on");}); markIndex(null); }
+  }
+
+  var current=null;
+  function markIndex(pid){
+    [].slice.call(document.querySelectorAll(".idxitem")).forEach(function(it){
+      it.classList.toggle("on",!!pid&&it.getAttribute("data-part")===pid);
+    });
+  }
+  function show(pid,scrollTop){
+    if(!byId[pid])pid=order[0];
+    current=pid;
+    parts.forEach(function(p){p.classList.toggle("on",p.id===pid);});
+    markIndex(pid);
+    if(scrollTop!==false) scrollTo(0,0);
+  }
+
+  /* ---- resolve a hash to a part, then reveal and scroll ---- */
+  function go(hash,fromHashChange){
+    var id=(hash||"").replace(/^#/,"");
+    if(!id){ if(view()==="chapter") show(order[0]); return; }
+    var pid = byId[id] ? id : partOfSection[id];
+    if(!pid){                                  /* an id inside a part but not a section */
+      var el=document.getElementById(id);
+      while(el&&el!==document.body){ if(el.classList&&el.classList.contains("part")){pid=el.id;break;} el=el.parentNode; }
+    }
+    if(view()==="chapter"&&pid) show(pid,false);
+    var target=document.getElementById(id);
+    if(target){
+      /* let display:block settle before measuring */
+      setTimeout(function(){
+        var y=target.getBoundingClientRect().top+(window.pageYOffset||0)-58;
+        scrollTo(0,Math.max(0,y));
+      },0);
+    } else if(view()==="chapter"&&pid){ scrollTo(0,0); }
+  }
+
+  addEventListener("hashchange",function(){ go(location.hash,true); });
+
+  /* clicks on any in-page anchor route through the same resolver */
+  document.addEventListener("click",function(e){
+    var a=e.target&&e.target.closest?e.target.closest('a[href^="#"]'):null;
+    if(!a)return;
+    var href=a.getAttribute("href");
+    if(!href||href==="#")return;
+    if(location.hash===href){ e.preventDefault(); go(href); }
+    /* otherwise let the hash change and hashchange handle it */
+  },true);
+
+  var b=document.getElementById("viewtog");
+  if(b) b.addEventListener("click",function(){
+    var next=view()==="chapter"?"scroll":"chapter";
+    setView(next,true);
+    if(next==="chapter"&&location.hash) go(location.hash);
+  });
+
+  var saved=null;
+  try{ saved=localStorage.getItem("nb-view"); }catch(e){}
+  setView(saved==="scroll"?"scroll":"chapter",false);
+  go(location.hash);
 })();
 
 /* LAB 01 encapsulation */
@@ -2812,18 +4082,18 @@ function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
     d:"Global addresses added. proto=6 tells the receiving stack the payload is TCP. TTL will be decremented at every router."},
    {n:"Link",u:"frame",h:"ETH  src=aa:bb:cc:11:22:33 dst=00:1a:2b:3c:4d:5e type=0x0800 ... FCS",c:"var(--pen-red)",
     d:"Destination is the gateway's MAC, not the server's. This header is stripped and rebuilt at every single hop."},
-   {n:"Physical",u:"bits",h:"10110100 01101110 11010010 ...",c:"#8a919d",
+   {n:"Physical",u:"bits",h:"10110100 01101110 11010010 ...",c:"var(--ink-faint)",
     d:"Voltage, light or radio. Nothing at this level knows what a web page is."}];
   var depth=0;
   function draw(){
     stage.innerHTML=L.map(function(l,i){
       var on=i<=depth;
       return '<div style="margin:0 0 5px;padding:7px 10px;border:1.5px solid '+(on?"var(--ink)":"var(--rule)")+
-        ';border-left:6px solid '+(on?l.c:"var(--rule)")+';background:'+(on?"#fff":"#f4f5f7")+
+        ';border-left:6px solid '+(on?l.c:"var(--rule)")+';background:'+(on?"var(--white)":"var(--panel-bg)")+
         ';opacity:'+(on?1:.35)+'">'+
         '<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">'+
-        '<span class="mono" style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:'+(on?l.c:"#8a919d")+'">'+l.n+'</span>'+
-        '<span class="mono" style="font-size:10.5px;color:#8a919d">'+l.u+'</span></div>'+
+        '<span class="mono" style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:'+(on?l.c:"var(--ink-faint)")+'">'+l.n+'</span>'+
+        '<span class="mono" style="font-size:10.5px;color:var(--ink-faint)">'+l.u+'</span></div>'+
         '<div class="mono" style="margin-top:3px;word-break:break-all">'+esc(l.h)+'</div></div>';
     }).join("");
     note.textContent=L[depth].d;
@@ -2890,18 +4160,18 @@ function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
     function seg(x1,x2,y){d+=(d?" L":"M")+x1.toFixed(1)+" "+y+" L"+x2.toFixed(1)+" "+y;}
     for(var i=0;i<n;i++){
       var b=bits[i]==="1",x=pad+i*sw,xm=x+sw/2,xe=x+sw;
-      marks+='<text x="'+(xm).toFixed(1)+'" y="12" font-size="9" text-anchor="middle" font-family="monospace" fill="#5a6270">'+bits[i]+'</text>'+
-             '<line x1="'+x.toFixed(1)+'" y1="14" x2="'+x.toFixed(1)+'" y2="66" stroke="#dcdfe4"/>';
+      marks+='<text x="'+(xm).toFixed(1)+'" y="12" font-size="9" text-anchor="middle" font-family="monospace" fill="var(--ink-soft)">'+bits[i]+'</text>'+
+             '<line x1="'+x.toFixed(1)+'" y1="14" x2="'+x.toFixed(1)+'" y2="66" stroke="var(--rule)"/>';
       if(mode==="nrz"){ seg(x,xe,b?y0:y2); }
       else if(mode==="nrzi"){ if(b)prev=-prev; seg(x,xe,prev>0?y0:y2); }
       else if(mode==="man"){ seg(x,xm,b?y2:y0); seg(xm,xe,b?y0:y2); }
       else { if(b){ lvl=lvl>=0?-1:1; seg(x,xe,lvl>0?y0:y2);} else seg(x,xe,y1); }
     }
-    stage.innerHTML='<svg viewBox="0 0 '+w+' '+h+'" style="border:1px solid var(--rule);background:#fff">'+
-      marks+'<line x1="'+pad+'" y1="'+y1+'" x2="'+(w-6)+'" y2="'+y1+'" stroke="#eceef1"/>'+
+    stage.innerHTML='<svg viewBox="0 0 '+w+' '+h+'" style="border:1px solid var(--rule);background:var(--white)">'+
+      marks+'<line x1="'+pad+'" y1="'+y1+'" x2="'+(w-6)+'" y2="'+y1+'" stroke="var(--rule)"/>'+
       '<path d="'+d+'" fill="none" stroke="var(--pen-red)" stroke-width="2" stroke-linejoin="miter"/>'+
-      '<text x="4" y="'+(y0+3)+'" font-size="8" font-family="monospace" fill="#8a919d">+</text>'+
-      '<text x="4" y="'+(y2+3)+'" font-size="8" font-family="monospace" fill="#8a919d">-</text></svg>';
+      '<text x="4" y="'+(y0+3)+'" font-size="8" font-family="monospace" fill="var(--ink-faint)">+</text>'+
+      '<text x="4" y="'+(y2+3)+'" font-size="8" font-family="monospace" fill="var(--ink-faint)">-</text></svg>';
     note.textContent=NOTE[mode];
   }
   function pick(m,id){mode=m;["ln-nrz","ln-nrzi","ln-man","ln-ami"].forEach(function(x){$(x).classList.remove("on");});$(id).classList.add("on");draw();}
@@ -3153,10 +4423,10 @@ function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
     var h='<div style="display:flex;gap:3px;flex-wrap:wrap;margin-bottom:6px">';
     for(var i=0;i<st.total;i++){
       var inWin=i>=st.base&&i<st.base+st.W;
-      var bg=st.acked[i]?"var(--hl-lime)":(inWin?"var(--hl-yellow)":"#fff");
+      var bg=st.acked[i]?"var(--hl-lime)":(inWin?"var(--hl-yellow)":"var(--white)");
       h+='<div class="mono" style="width:30px;text-align:center;padding:4px 0;border:1.5px solid var(--ink);background:'+bg+'">'+i+'</div>';
     }
-    h+='</div><div class="mono" style="font-size:11px;color:#5a6270">base='+st.base+"  next="+st.next+"  W="+st.W+
+    h+='</div><div class="mono" style="font-size:11px;color:var(--ink-soft)">base='+st.base+"  next="+st.next+"  W="+st.W+
        "  mode="+(mode==="gbn"?"Go-Back-N":"Selective Repeat")+'</div>';
     stage.innerHTML=h;
   }
@@ -3381,11 +4651,11 @@ var _bin=function(n){return [24,16,8,0].map(function(s){return ((n>>>s)&255).toS
   function draw(){
     var s=S[i];
     stage.innerHTML='<div style="display:flex;gap:8px">'+
-      '<div style="flex:1;border:1.5px solid var(--ink);padding:7px;text-align:center;background:#fff">'+
-      '<div class="mono" style="font-size:10px;letter-spacing:.12em;color:#8a919d">CLIENT</div>'+
+      '<div style="flex:1;border:1.5px solid var(--ink);padding:7px;text-align:center;background:var(--white)">'+
+      '<div class="mono" style="font-size:10px;letter-spacing:.12em;color:var(--ink-faint)">CLIENT</div>'+
       '<div class="mono" style="font-size:14px;margin-top:3px">'+s.c+'</div></div>'+
-      '<div style="flex:1;border:1.5px solid var(--ink);padding:7px;text-align:center;background:#fff">'+
-      '<div class="mono" style="font-size:10px;letter-spacing:.12em;color:#8a919d">SERVER</div>'+
+      '<div style="flex:1;border:1.5px solid var(--ink);padding:7px;text-align:center;background:var(--white)">'+
+      '<div class="mono" style="font-size:10px;letter-spacing:.12em;color:var(--ink-faint)">SERVER</div>'+
       '<div class="mono" style="font-size:14px;margin-top:3px">'+s.s+'</div></div></div>'+
       (s.m?'<div class="mono" style="text-align:center;padding:7px 0;color:var(--pen-red)">'+esc(s.m)+'</div>':'<div style="height:12px"></div>');
     log.innerHTML="step "+(i+1)+"/"+S.length+"\n"+s.d;
@@ -3422,15 +4692,15 @@ var _bin=function(n){return [24,16,8,0].map(function(s){return ((n>>>s)&255).toS
     var d="",dots="";
     hist.forEach(function(h,i){d+=(i?" L":"M")+x(h.r).toFixed(1)+" "+y(h.c).toFixed(1);
       dots+='<circle cx="'+x(h.r).toFixed(1)+'" cy="'+y(h.c).toFixed(1)+'" r="2.2" fill="'+(h.p==="congestion avoidance"?"var(--pen-blue)":"var(--pen-red)")+'"/>';});
-    stage.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" style="border:1px solid var(--rule);background:#fff">'+
-      '<line x1="'+pad+'" y1="'+(H-pad)+'" x2="'+(W-10)+'" y2="'+(H-pad)+'" stroke="#c2c7d0"/>'+
-      '<line x1="'+pad+'" y1="12" x2="'+pad+'" y2="'+(H-pad)+'" stroke="#c2c7d0"/>'+
+    stage.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" style="border:1px solid var(--rule);background:var(--white)">'+
+      '<line x1="'+pad+'" y1="'+(H-pad)+'" x2="'+(W-10)+'" y2="'+(H-pad)+'" stroke="var(--rule)"/>'+
+      '<line x1="'+pad+'" y1="12" x2="'+pad+'" y2="'+(H-pad)+'" stroke="var(--rule)"/>'+
       '<line x1="'+pad+'" y1="'+y(ssthresh).toFixed(1)+'" x2="'+(W-10)+'" y2="'+y(ssthresh).toFixed(1)+'" stroke="var(--pen-green)" stroke-dasharray="4 3"/>'+
       '<text x="'+(W-12)+'" y="'+(y(ssthresh)-4).toFixed(1)+'" font-size="9" text-anchor="end" font-family="monospace" fill="var(--pen-green)">ssthresh '+ssthresh+'</text>'+
       '<path d="'+d+'" fill="none" stroke="var(--ink)" stroke-width="1.6"/>'+dots+
-      '<text x="5" y="14" font-size="9" font-family="monospace" fill="#8a919d">cwnd</text>'+
-      '<text x="'+(W-10)+'" y="'+(H-8)+'" font-size="9" text-anchor="end" font-family="monospace" fill="#8a919d">RTTs</text></svg>'+
-      '<div class="mono" style="font-size:11px;color:#5a6270;margin-top:4px">cwnd='+cwnd+"  ssthresh="+ssthresh+"  "+phase+'</div>';
+      '<text x="5" y="14" font-size="9" font-family="monospace" fill="var(--ink-faint)">cwnd</text>'+
+      '<text x="'+(W-10)+'" y="'+(H-8)+'" font-size="9" text-anchor="end" font-family="monospace" fill="var(--ink-faint)">RTTs</text></svg>'+
+      '<div class="mono" style="font-size:11px;color:var(--ink-soft);margin-top:4px">cwnd='+cwnd+"  ssthresh="+ssthresh+"  "+phase+'</div>';
   }
   function stop(){if(timer){clearInterval(timer);timer=null;$("cw-play").textContent="play";$("cw-play").classList.remove("on");}}
   $("cw-step").onclick=function(){step(null);};
@@ -3942,15 +5212,15 @@ var _bin=function(n){return [24,16,8,0].map(function(s){return ((n>>>s)&255).toS
     ["app","trans","net","link"].forEach(function(k){
       var on=k===s.L;
       bars+='<div style="flex:1;text-align:center;padding:5px 2px;border:1.5px solid '+(on?"var(--ink)":"var(--rule)")+
-        ';background:'+(on?COL[k]:"#fff")+';color:'+(on?"#fff":"#8a919d")+'">'+
+        ';background:'+(on?COL[k]:"var(--white)")+';color:'+(on?"var(--white)":"var(--ink-faint)")+'">'+
         '<span class="mono" style="font-size:9.5px;letter-spacing:.1em">'+NM[k]+'</span></div>';
     });
     stage.innerHTML='<div style="display:flex;gap:4px;margin-bottom:9px">'+bars+'</div>'+
-      '<div style="border:1.5px solid var(--ink);border-left:6px solid '+COL[s.L]+';padding:9px 12px;background:#fff">'+
-      '<div class="mono" style="font-size:10px;letter-spacing:.12em;color:#8a919d">STEP '+(i+1)+' / '+J.length+'</div>'+
+      '<div style="border:1.5px solid var(--ink);border-left:6px solid '+COL[s.L]+';padding:9px 12px;background:var(--white)">'+
+      '<div class="mono" style="font-size:10px;letter-spacing:.12em;color:var(--ink-faint)">STEP '+(i+1)+' / '+J.length+'</div>'+
       '<div style="font-weight:600;margin:2px 0 5px">'+s.t+'</div>'+
       '<div style="font-size:14.5px">'+s.d+'</div>'+
-      '<div class="mono" style="font-size:11px;color:#5a6270;margin-top:7px">IP  '+s.ip+'<br>MAC '+s.mac+'</div>'+
+      '<div class="mono" style="font-size:11px;color:var(--ink-soft);margin-top:7px">IP  '+s.ip+'<br>MAC '+s.mac+'</div>'+
       '<div style="margin-top:6px"><a class="mono" style="font-size:11px" href="#'+s.s+'">-> read the section</a></div></div>';
     log.innerHTML=J.slice(0,i+1).map(function(x,k){
       return (k===i?"<span class='hi'>":"<span class='f'>")+String(k+1).padStart(2,"0")+"  ["+NM[x.L].slice(0,4)+"]  "+x.t+"</span>";}).join("\n");
@@ -4771,6 +6041,1098 @@ function txt(x,y,s,o){o=o||{};return '<text x="'+x+'" y="'+y+'" font-size="'+(o.
   };
   $("in-rst").onclick=reset;
   reset();
+})();
+
+})();
+</script>
+<script>
+/* ===== WIRELESS PASS 1 · labs 34-41 ===== */
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+var INK="var(--ink)",SOFT="var(--ink-soft)",FAINT="var(--ink-faint)",RULE="var(--rule)",
+    RED="var(--pen-red)",BLU="var(--pen-blue)",GRN="var(--pen-green)",AMB="var(--pen-amber)";
+function svg(w,h,b){return '<svg viewBox="0 0 '+w+' '+h+'" style="border:1.5px solid var(--ink);background:var(--white)">'+b+'</svg>';}
+function T(x,y,s,o){o=o||{};return '<text x="'+x+'" y="'+y+'" font-size="'+(o.s||9)+'" font-family="monospace" fill="'+(o.f||SOFT)+'"'+
+  (o.a?' text-anchor="'+o.a+'"':'')+(o.w?' font-weight="'+o.w+'"':'')+'>'+s+'</text>';}
+function num(id,d){var v=parseFloat($(id).value);return isNaN(v)?d:v;}
+function pad(s,n){s=String(s);while(s.length<n)s=" "+s;return s;}
+/* Box-Muller, deterministic per call sequence */
+function gauss(){var u=0,v=0;while(u===0)u=Math.random();while(v===0)v=Math.random();
+  return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+
+/* ---------- LAB 34 decibel workbench ---------- */
+(function(){
+  var out=$("db-out");if(!out)return;
+  var lock=false;
+  function fromLin(){if(lock)return;lock=true;
+    var r=num("db-lin",2); if(r>0)$("db-db").value=(10*Math.log10(r)).toFixed(2); lock=false; show();}
+  function fromDb(){if(lock)return;lock=true;
+    var d=num("db-db",3); $("db-lin").value=Math.pow(10,d/10).toPrecision(6); lock=false; show();}
+  function show(){
+    var r=num("db-lin",2),d=num("db-db",3),mw=num("db-mw",100);
+    var chain=($("db-chain").value||"").split(/[,\n]/).map(function(x){return parseFloat(x);})
+              .filter(function(x){return !isNaN(x);});
+    var lvl=20,rows="";
+    chain.forEach(function(g,i){
+      lvl+=g;
+      rows+="  step "+(i+1)+pad((g>0?"+":"")+g.toFixed(1),9)+" dB   →  "+pad(lvl.toFixed(1),8)+" dBm\n";
+    });
+    out.innerHTML=
+      "  ratio "+r.toPrecision(5)+"  =  <span class='hi'>"+(isFinite(d)?d.toFixed(2):"—")+" dB</span> as power"+
+        "   |   "+(r>0?(20*Math.log10(r)).toFixed(2):"—")+" dB as amplitude\n"+
+      "  "+mw+" mW  =  <span class='hi'>"+(mw>0?(10*Math.log10(mw)).toFixed(2):"—")+" dBm</span>"+
+        "   =  "+(mw>0?(10*Math.log10(mw)-30).toFixed(2):"—")+" dBW\n"+
+      "  "+"".padEnd(52,"-")+"\n"+
+      "  chain from 20 dBm:\n"+rows+
+      "  "+"".padEnd(52,"-")+"\n"+
+      "  final <span class='hi'>"+lvl.toFixed(1)+" dBm</span> = "+
+        (Math.pow(10,lvl/10)>=1?Math.pow(10,lvl/10).toPrecision(4)+" mW"
+                               :(Math.pow(10,lvl/10)*1e6).toPrecision(4)+" nW")+"\n"+
+      "<span class='f'>  3 dB doubles, 10 dB is ten times, 20 dB is a hundred. dB adds to dBm;\n"+
+      "  dBm plus dBm is meaningless.</span>";
+  }
+  $("db-lin").addEventListener("input",fromLin);
+  $("db-db").addEventListener("input",fromDb);
+  $("db-mw").addEventListener("input",show);
+  $("db-chain").addEventListener("input",show);
+  $("db-rst").onclick=function(){$("db-lin").value=2;$("db-db").value=3.01;$("db-mw").value=100;
+    $("db-chain").value="6, -2, -98, 12, -1";show();};
+  show();
+})();
+
+/* ---------- LAB 35 path loss ---------- */
+(function(){
+  var out=$("pl-out"),stage=$("pl-stage");if(!out)return;
+  var shad=null;
+  function build(){
+    var f=num("pl-f",900),n=num("pl-n",3.5),sig=num("pl-s",8);
+    var pts=[],d0=0.1;
+    var pl0=32.44+20*Math.log10(d0)+20*Math.log10(f);   /* free space at d0 km */
+    if(!shad||shad.length!==90) shad=[];
+    for(var i=0;i<90;i++){
+      var d=d0*Math.pow(10,i/30);                        /* 0.1 .. 100 km log sweep */
+      if(shad.length<=i) shad[i]=gauss();
+      pts.push({d:d,pl:pl0+10*n*Math.log10(d/d0),x:shad[i]*sig});
+    }
+    return {pts:pts,pl0:pl0,d0:d0,f:f,n:n,sig:sig};
+  }
+  function draw(){
+    var m=build(),pt=num("pl-pt",43),g=num("pl-g",15),rx=num("pl-rx",-104);
+    var W=560,H=218,L=48,R=W-14,HDR=13,Ttop=32,B=H-26;
+    var prs=m.pts.map(function(p){return pt+g-p.pl;});
+    var lo=Math.min(rx-14,Math.min.apply(null,prs)-4),hi=Math.max.apply(null,prs)+4;
+    function X(d){return L+(Math.log10(d/m.d0)/3)*(R-L);}
+    function Y(v){return B-((v-lo)/(hi-lo))*(B-Ttop);}
+    var line="",band="",edge=null;
+    m.pts.forEach(function(p,i){
+      var v=pt+g-p.pl;
+      line+=(i?" L":"M")+X(p.d).toFixed(1)+" "+Y(v).toFixed(1);
+      if(edge===null&&v<rx) edge=m.pts[i-1]?m.pts[i-1].d:p.d;
+    });
+    var sline="";
+    m.pts.forEach(function(p,i){
+      var v=pt+g-p.pl-p.x;
+      sline+=(i?" L":"M")+X(p.d).toFixed(1)+" "+Y(v).toFixed(1);
+    });
+    var g1="";
+    [0.1,1,10,100].forEach(function(d){ if(d>=m.d0&&d<=100){
+      g1+='<line x1="'+X(d).toFixed(1)+'" y1="'+Ttop+'" x2="'+X(d).toFixed(1)+'" y2="'+B+
+        '" stroke="'+RULE+'" stroke-width="0.6" opacity=".5"/>'+
+        T(X(d),H-10,d+" km",{a:"middle",s:8,f:FAINT});}});
+    stage.innerHTML=svg(W,H,
+      g1+
+      '<line x1="'+L+'" y1="'+B+'" x2="'+R+'" y2="'+B+'" stroke="'+INK+'" stroke-width="1.5"/>'+
+      '<line x1="'+L+'" y1="'+Ttop+'" x2="'+L+'" y2="'+B+'" stroke="'+INK+'" stroke-width="1.5"/>'+
+      '<line x1="'+L+'" y1="'+Y(rx).toFixed(1)+'" x2="'+R+'" y2="'+Y(rx).toFixed(1)+
+        '" stroke="'+RED+'" stroke-dasharray="4 3"/>'+
+      T(L+4,Y(rx)-5,"receiver sensitivity",{s:8,f:RED})+
+      '<path d="'+sline+'" fill="none" stroke="'+AMB+'" stroke-width="1" opacity=".85"/>'+
+      '<path d="'+line+'" fill="none" stroke="'+BLU+'" stroke-width="2"/>'+
+      T(4,Ttop+8,"dBm",{s:8,f:FAINT})+
+      '<line x1="'+L+'" y1="'+HDR+'" x2="'+(L+16)+'" y2="'+HDR+'" stroke="'+BLU+'" stroke-width="2"/>'+
+      T(L+21,HDR+3,"median",{s:8,f:BLU})+
+      '<line x1="'+(L+74)+'" y1="'+HDR+'" x2="'+(L+90)+'" y2="'+HDR+'" stroke="'+AMB+'" stroke-width="1"/>'+
+      T(L+95,HDR+3,"one realisation with shadowing",{s:8,f:AMB}));
+    var fs=32.44+20*Math.log10(1)+20*Math.log10(m.f);
+    out.innerHTML=
+      "  free-space loss at 1 km, "+m.f+" MHz     "+fs.toFixed(1)+" dB\n"+
+      "  exponent n = "+m.n+"  →  each decade of distance costs "+(10*m.n).toFixed(0)+" dB\n"+
+      "  shadowing σ = "+m.sig+" dB (log-normal, large-scale)\n"+
+      "  "+"".padEnd(52,"-")+"\n"+
+      "  median cell edge at "+rx+" dBm   <span class='hi'>"+(edge?edge.toFixed(2)+" km":"beyond 100 km")+"</span>\n"+
+      "  90% edge availability needs "+(1.2816*m.sig).toFixed(1)+" dB of shadow margin,\n"+
+      "  which pulls the planned radius in to about "+
+        (edge?(edge*Math.pow(10,-(1.2816*m.sig)/(10*m.n))).toFixed(2)+" km":"—")+"\n"+
+      "<span class='f'>  the blue line is the median. the amber line is one realisation with shadowing:\n"+
+      "  half of all locations at a given distance are worse than the median.</span>";
+  }
+  ["pl-f","pl-pt","pl-g","pl-n","pl-s","pl-rx"].forEach(function(id){$(id).addEventListener("input",draw);});
+  $("pl-shad").onclick=function(){shad=null;draw();};
+  $("pl-rst").onclick=function(){$("pl-f").value=900;$("pl-pt").value=43;$("pl-g").value=15;
+    $("pl-n").value=3.5;$("pl-s").value=8;$("pl-rx").value=-104;shad=null;draw();};
+  draw();
+})();
+
+/* ---------- LAB 36 two-ray ---------- */
+(function(){
+  var out=$("tr2-out"),stage=$("tr2-stage");if(!out)return;
+  function draw(){
+    var f=num("tr2-f",900),ht=num("tr2-ht",30),hr=num("tr2-hr",1.5),pt=num("tr2-pt",43);
+    var lam=3e8/(f*1e6), db=4*ht*hr/lam;
+    var W=560,H=220,L=50,R=W-14,Ttop=14,B=H-26;
+    var d0=10,d1=50000,N=340;
+    function X(d){return L+(Math.log10(d/d0)/Math.log10(d1/d0))*(R-L);}
+    var two=[],fs=[];
+    for(var i=0;i<N;i++){
+      var d=d0*Math.pow(d1/d0,i/(N-1));
+      var dd=Math.sqrt(d*d+(ht-hr)*(ht-hr)), dr=Math.sqrt(d*d+(ht+hr)*(ht+hr));
+      var phi=2*Math.PI*(dr-dd)/lam;
+      /* E-field sum: direct + reflected with Γ = −1 */
+      var re=Math.cos(0)/dd-Math.cos(phi)/dr, im=-Math.sin(phi)/dr;
+      var amp=Math.sqrt(re*re+im*im);
+      var prTwo=pt+20*Math.log10(lam/(4*Math.PI))+20*Math.log10(amp);
+      var prFs=pt+20*Math.log10(lam/(4*Math.PI*d));
+      two.push({d:d,p:prTwo}); fs.push({d:d,p:prFs});
+    }
+    var all=two.map(function(o){return o.p;}).concat(fs.map(function(o){return o.p;}));
+    var hi=Math.max.apply(null,all)+3, lo=Math.max(Math.min.apply(null,all),hi-90);
+    function Y(v){return B-((Math.max(v,lo)-lo)/(hi-lo))*(B-Ttop);}
+    function path(a){return a.map(function(o,i){return (i?"L":"M")+X(o.d).toFixed(1)+" "+Y(o.p).toFixed(1);}).join(" ");}
+    var gl="";
+    [10,100,1000,10000].forEach(function(d){ if(d>=d0&&d<=d1){
+      gl+='<line x1="'+X(d).toFixed(1)+'" y1="'+Ttop+'" x2="'+X(d).toFixed(1)+'" y2="'+B+'" stroke="'+RULE+'" stroke-width="0.6" opacity=".5"/>'+
+        T(X(d),H-10,(d>=1000?(d/1000)+" km":d+" m"),{a:"middle",s:8,f:FAINT});}});
+    var bx=(db>=d0&&db<=d1)?X(db):null;
+    stage.innerHTML=svg(W,H, gl+
+      '<line x1="'+L+'" y1="'+B+'" x2="'+R+'" y2="'+B+'" stroke="'+INK+'" stroke-width="1.5"/>'+
+      '<line x1="'+L+'" y1="'+Ttop+'" x2="'+L+'" y2="'+B+'" stroke="'+INK+'" stroke-width="1.5"/>'+
+      (bx?'<line x1="'+bx.toFixed(1)+'" y1="'+Ttop+'" x2="'+bx.toFixed(1)+'" y2="'+B+'" stroke="'+GRN+'" stroke-width="1.4" stroke-dasharray="3 3"/>'+
+          T(bx+4,Ttop+9,"breakpoint",{s:8,f:GRN}):"")+
+      '<path d="'+path(fs)+'" fill="none" stroke="'+FAINT+'" stroke-width="1.2" stroke-dasharray="4 3"/>'+
+      '<path d="'+path(two)+'" fill="none" stroke="'+BLU+'" stroke-width="1.6"/>'+
+      T(4,Ttop+8,"dBm",{s:8,f:FAINT})+
+      T(L+4,Ttop+10,"two-ray",{s:8,f:BLU})+T(L+56,Ttop+10,"free space",{s:8,f:FAINT}));
+    /* slope check either side of the breakpoint */
+    function pAt(d){var dd=Math.sqrt(d*d+(ht-hr)*(ht-hr)),dr=Math.sqrt(d*d+(ht+hr)*(ht+hr));
+      var phi=2*Math.PI*(dr-dd)/lam, re=1/dd-Math.cos(phi)/dr, im=-Math.sin(phi)/dr;
+      return pt+20*Math.log10(lam/(4*Math.PI))+20*Math.log10(Math.sqrt(re*re+im*im));}
+    var s1=(pAt(db*4)-pAt(db*2))/Math.log10(2), s2=(pAt(db*16)-pAt(db*8))/Math.log10(2);
+    out.innerHTML=
+      "  wavelength      "+lam.toFixed(3)+" m\n"+
+      "  breakpoint      d_b = 4·h_t·h_r/λ = <span class='hi'>"+
+        (db>=1000?(db/1000).toFixed(2)+" km":db.toFixed(0)+" m")+"</span>\n"+
+      "  "+"".padEnd(52,"-")+"\n"+
+      "  measured slope beyond the breakpoint  "+s1.toFixed(1)+" dB/decade, then "+s2.toFixed(1)+" dB/decade\n"+
+      "  → exponent ≈ <span class='hi'>"+(-s2/10).toFixed(1)+"</span>   (free space would be 2.0)\n"+
+      "  raising the mast to "+(ht*2)+" m would add <span class='g'>6.0 dB</span> beyond the breakpoint\n"+
+      "<span class='f'>  before the breakpoint the two rays alternately add and cancel, so the curve\n"+
+      "  oscillates. after it the phase difference is small, the 180° reflection\n"+
+      "  dominates, and the rays increasingly cancel — hence the d⁻⁴ tail.</span>";
+  }
+  ["tr2-f","tr2-ht","tr2-hr","tr2-pt"].forEach(function(id){$(id).addEventListener("input",draw);});
+  $("tr2-rst").onclick=function(){$("tr2-f").value=900;$("tr2-ht").value=30;$("tr2-hr").value=1.5;
+    $("tr2-pt").value=43;draw();};
+  draw();
+})();
+
+/* ---------- LAB 37 Hata / COST-231 ---------- */
+(function(){
+  var out=$("hp-out"),stage=$("hp-stage");if(!out)return;
+  function models(f,hb,hm,d){
+    var a=(1.1*Math.log10(f)-0.7)*hm-(1.56*Math.log10(f)-0.8);
+    var hataU=69.55+26.16*Math.log10(f)-13.82*Math.log10(hb)-a+(44.9-6.55*Math.log10(hb))*Math.log10(d);
+    var sub=hataU-2*Math.pow(Math.log10(f/28),2)-5.4;
+    var rur=hataU-4.78*Math.pow(Math.log10(f),2)+18.33*Math.log10(f)-40.94;
+    var cost=46.3+33.9*Math.log10(f)-13.82*Math.log10(hb)-a+(44.9-6.55*Math.log10(hb))*Math.log10(d);
+    var fs=32.44+20*Math.log10(d)+20*Math.log10(f);
+    return {fs:fs,hataU:hataU,sub:sub,rur:rur,cost:cost,costM:cost+3};
+  }
+  function draw(){
+    var f=num("hp-f",900),hb=num("hp-hb",40),hm=num("hp-hm",1.5),d=num("hp-d",5);
+    var W=560,H=200,L=52,R=W-90,Ttop=16,B=H-26;
+    var series=[["free space","fs",FAINT],["Hata urban","hataU",RED],
+                ["Hata suburban","sub",AMB],["Hata rural","rur",GRN],["COST-231","cost",BLU]];
+    var pts={};series.forEach(function(s){pts[s[1]]=[];});
+    for(var i=0;i<60;i++){
+      var dd=0.5*Math.pow(40,i/59);
+      var m=models(f,hb,hm,dd);
+      series.forEach(function(s){pts[s[1]].push({d:dd,v:m[s[1]]});});
+    }
+    var all=[];series.forEach(function(s){pts[s[1]].forEach(function(p){all.push(p.v);});});
+    var lo=Math.min.apply(null,all)-3,hi=Math.max.apply(null,all)+3;
+    function X(dd){return L+(Math.log10(dd/0.5)/Math.log10(40))*(R-L);}
+    function Y(v){return B-((v-lo)/(hi-lo))*(B-Ttop);}
+    var body="",leg="";
+    series.forEach(function(s,k){
+      body+='<path d="'+pts[s[1]].map(function(p,i){return (i?"L":"M")+X(p.d).toFixed(1)+" "+Y(p.v).toFixed(1);}).join(" ")+
+        '" fill="none" stroke="'+s[2]+'" stroke-width="'+(s[1]==="fs"?1.1:1.6)+'"'+(s[1]==="fs"?' stroke-dasharray="4 3"':'')+'/>';
+      leg+=T(R+6,Ttop+11+k*13,s[0],{s:8,f:s[2]});
+    });
+    var gl="";[0.5,1,5,20].forEach(function(dd){
+      gl+='<line x1="'+X(dd).toFixed(1)+'" y1="'+Ttop+'" x2="'+X(dd).toFixed(1)+'" y2="'+B+'" stroke="'+RULE+'" stroke-width="0.6" opacity=".5"/>'+
+        T(X(dd),H-10,dd+" km",{a:"middle",s:8,f:FAINT});});
+    var mk=(d>=0.5&&d<=20)?'<line x1="'+X(d).toFixed(1)+'" y1="'+Ttop+'" x2="'+X(d).toFixed(1)+'" y2="'+B+'" stroke="'+INK+'" stroke-width="1.2"/>':"";
+    stage.innerHTML=svg(W,H,gl+mk+
+      '<line x1="'+L+'" y1="'+B+'" x2="'+R+'" y2="'+B+'" stroke="'+INK+'" stroke-width="1.5"/>'+
+      '<line x1="'+L+'" y1="'+Ttop+'" x2="'+L+'" y2="'+B+'" stroke="'+INK+'" stroke-width="1.5"/>'+
+      body+leg+T(4,Ttop+6,"loss dB",{s:8,f:FAINT}));
+    var m=models(f,hb,hm,d);
+    function mark(okv){return okv?"<span class='g'>✓</span>":"<span class='r'>✗ outside its fitted range</span>";}
+    var hataOK=(f>=150&&f<=1500)&&(hb>=30&&hb<=200)&&(hm>=1&&hm<=10)&&(d>=1&&d<=20);
+    var costOK=(f>=1500&&f<=2000)&&(hb>=30&&hb<=200)&&(hm>=1&&hm<=10)&&(d>=1&&d<=20);
+    var why=[];
+    if(hb<30||hb>200) why.push("base height outside 30–200 m");
+    if(hm<1||hm>10) why.push("mobile height outside 1–10 m");
+    if(d<1||d>20) why.push("distance outside 1–20 km");
+    out.innerHTML=
+      "  at "+d+" km, "+f+" MHz, h_b "+hb+" m, h_m "+hm+" m\n"+
+      "  "+"".padEnd(52,"-")+"\n"+
+      "  free space        "+pad(m.fs.toFixed(1),7)+" dB\n"+
+      "  Hata rural        "+pad(m.rur.toFixed(1),7)+" dB   <span class='f'>+"+(m.rur-m.fs).toFixed(1)+" over free space</span>\n"+
+      "  Hata suburban     "+pad(m.sub.toFixed(1),7)+" dB   <span class='f'>+"+(m.sub-m.fs).toFixed(1)+"</span>\n"+
+      "  Hata urban        "+pad(m.hataU.toFixed(1),7)+" dB   <span class='f'>+"+(m.hataU-m.fs).toFixed(1)+"</span>\n"+
+      "  COST-231          "+pad(m.cost.toFixed(1),7)+" dB   <span class='f'>metropolitan +3 → "+m.costM.toFixed(1)+"</span>\n"+
+      "  "+"".padEnd(52,"-")+"\n"+
+      "  Hata valid here?      "+mark(hataOK)+"     COST-231 valid here?  "+mark(costOK)+"\n"+
+      (why.length?"  <span class='r'>"+why.join("; ")+"</span>\n":"")+
+
+      "<span class='f'>  clutter, not distance, is what separates these curves. the rural correction\n"+
+      "  removes building loss and lands near a two-ray ground reflection.</span>";
+  }
+  ["hp-f","hp-hb","hp-hm","hp-d"].forEach(function(id){$(id).addEventListener("input",draw);});
+  $("hp-rst").onclick=function(){$("hp-f").value=900;$("hp-hb").value=40;$("hp-hm").value=1.5;$("hp-d").value=5;draw();};
+  draw();
+})();
+
+/* ---------- LAB 38 power delay profile ---------- */
+(function(){
+  var out=$("pdp-out"),stage=$("pdp-stage");if(!out)return;
+  /* COST 207 reference power delay profiles, the standard test channels */
+  var PROF={
+    indoor:{name:"indoor office",taps:[[0,0],[0.02,-3],[0.04,-6],[0.06,-9],[0.08,-13],[0.11,-18],[0.14,-24]]},
+    urban:{name:"COST 207 typical urban",taps:[[0,-3],[0.2,0],[0.5,-2],[1.6,-6],[2.3,-8],[5.0,-10]]},
+    badurban:{name:"COST 207 bad urban",taps:[[0,-2.5],[0.3,0],[1.0,-3],[1.6,-5],[5.0,-2],[6.6,-4]]},
+    hilly:{name:"COST 207 hilly terrain",taps:[[0,0],[0.2,-2],[0.4,-4],[0.6,-7],[15.0,-6],[17.2,-12],[19.4,-16]]}
+  };
+  var cur="urban";
+  function stats(taps){
+    var num1=0,num2=0,den=0;
+    taps.forEach(function(t){var p=Math.pow(10,t[1]/10);den+=p;num1+=p*t[0];num2+=p*t[0]*t[0];});
+    var m1=num1/den,m2=num2/den;
+    return {mean:m1,rms:Math.sqrt(Math.max(0,m2-m1*m1))};
+  }
+  function draw(){
+    var P=PROF[cur],s=stats(P.taps),bw=num("pdp-bw",200);
+    var W=560,H=182,L=46,R=W-14,HDR=13,Ttop=32,B=H-30;
+    var maxT=P.taps[P.taps.length-1][0]*1.12||1;
+    function X(t){return L+(t/maxT)*(R-L);}
+    function Y(db){return Ttop+((-db)/30)*(B-Ttop);}
+    var bars="";
+    P.taps.forEach(function(t){
+      bars+='<line x1="'+X(t[0]).toFixed(1)+'" y1="'+B+'" x2="'+X(t[0]).toFixed(1)+'" y2="'+Y(t[1]).toFixed(1)+
+        '" stroke="'+BLU+'" stroke-width="3"/>'+
+        '<circle cx="'+X(t[0]).toFixed(1)+'" cy="'+Y(t[1]).toFixed(1)+'" r="2.6" fill="'+BLU+'"/>';
+    });
+    var mline='<line x1="'+X(s.mean).toFixed(1)+'" y1="'+Ttop+'" x2="'+X(s.mean).toFixed(1)+'" y2="'+B+
+      '" stroke="'+AMB+'" stroke-width="1.2" stroke-dasharray="3 3"/>'+T(X(s.mean)+3,Ttop+9,"mean τ̄",{s:8,f:AMB});
+    var rlo=X(Math.max(0,s.mean-s.rms)),rhi=X(s.mean+s.rms);
+    var rband='<rect x="'+rlo.toFixed(1)+'" y="'+(B-6)+'" width="'+(rhi-rlo).toFixed(1)+'" height="6" fill="'+RED+'" opacity=".35"/>'+
+      T((rlo+rhi)/2,B+16,"± σ_τ",{a:"middle",s:8,f:RED});
+    stage.innerHTML=svg(W,H,
+      '<line x1="'+L+'" y1="'+B+'" x2="'+R+'" y2="'+B+'" stroke="'+INK+'" stroke-width="1.5"/>'+
+      '<line x1="'+L+'" y1="'+Ttop+'" x2="'+L+'" y2="'+B+'" stroke="'+INK+'" stroke-width="1.5"/>'+
+      bars+mline+rband+
+      T(4,Ttop+4,"0 dB",{s:8,f:FAINT})+T(4,B,"-30",{s:8,f:FAINT})+
+      T(R,H-6,"excess delay µs",{a:"end",s:8,f:FAINT})+
+      T(L,HDR+3,P.name,{s:9,f:INK,w:"600"})+
+      T(R,HDR+3,"σ_τ = "+s.rms.toFixed(2)+" µs",{a:"end",s:9,f:RED,w:"600"}));
+    var Bc=1/(5*s.rms*1e-6)/1000;      /* kHz */
+    var Bc9=1/(50*s.rms*1e-6)/1000;
+    var sel=bw>Bc;
+    out.innerHTML=
+      "  mean excess delay   τ̄   = "+s.mean.toFixed(3)+" µs\n"+
+      "  RMS delay spread    σ_τ = <span class='hi'>"+s.rms.toFixed(3)+" µs</span>\n"+
+      "  coherence bandwidth B_c ≈ 1/(5σ_τ)  = <span class='hi'>"+Bc.toFixed(0)+" kHz</span>"+
+        "   (at 0.9 correlation: "+Bc9.toFixed(0)+" kHz)\n"+
+      "  "+"".padEnd(52,"-")+"\n"+
+      "  your signal bandwidth "+bw+" kHz\n"+
+      "  → <span class='"+(sel?"r":"g")+"'>"+(sel?"FREQUENCY-SELECTIVE":"FLAT")+" fading</span>"+
+        "   ("+bw+" kHz "+(sel?">":"≤")+" "+Bc.toFixed(0)+" kHz)\n"+
+      "  symbol duration for that bandwidth ≈ "+(1000/bw).toFixed(2)+" µs vs σ_τ "+s.rms.toFixed(2)+" µs\n"+
+      (sel?"<span class='f'>  echoes of the previous symbol overlap the current one. you need an equaliser,\n"+
+           "  a rake receiver, or OFDM subcarriers narrow enough to see flat fading.</span>"
+          :"<span class='f'>  the channel scales the whole signal by one complex number. no equaliser needed;\n"+
+           "  the enemy here is the deep fade, and the answer is diversity.</span>");
+  }
+  [["pdp-urban","urban"],["pdp-indoor","indoor"],["pdp-badurban","badurban"],["pdp-hilly","hilly"]].forEach(function(p){
+    $(p[0]).onclick=function(){cur=p[1];
+      ["pdp-urban","pdp-indoor","pdp-badurban","pdp-hilly"].forEach(function(x){$(x).classList.remove("on");});
+      this.classList.add("on");draw();};
+  });
+  $("pdp-bw").addEventListener("input",draw);
+  draw();
+})();
+
+/* ---------- LAB 39 Doppler ---------- */
+(function(){
+  var out=$("dp-out"),stage=$("dp-stage");if(!out)return;
+  function draw(){
+    var f=num("dp-f",900),vk=num("dp-v",50),sym=num("dp-sym",3.69),thr=num("dp-thr",-10);
+    var v=vk/3.6, lam=3e8/(f*1e6), fm=v/lam, Tc=0.423/Math.max(fm,1e-9);
+    var W=560,H=182,L=52,R=W-14,HDR=13,Ttop=30,B=H-30,cx=(L+R)/2;
+    /* Jakes spectrum S(f) ∝ 1/sqrt(1-(f/fm)^2) */
+    var pts=[];
+    for(var i=0;i<=200;i++){
+      var x=-0.995+1.99*i/200;
+      pts.push({x:x,y:1/Math.sqrt(1-x*x)});
+    }
+    var maxy=Math.max.apply(null,pts.map(function(p){return p.y;}));
+    function X(x){return cx+x*(R-L)/2*0.94;}
+    function Y(y){return B-(y/maxy)*(B-Ttop)*0.92;}
+    var path=pts.map(function(p,i){return (i?"L":"M")+X(p.x).toFixed(1)+" "+Y(p.y).toFixed(1);}).join(" ");
+    stage.innerHTML=svg(W,H,
+      '<line x1="'+L+'" y1="'+B+'" x2="'+R+'" y2="'+B+'" stroke="'+INK+'" stroke-width="1.5"/>'+
+      '<line x1="'+cx+'" y1="'+Ttop+'" x2="'+cx+'" y2="'+B+'" stroke="'+RULE+'" stroke-width="1"/>'+
+      '<path d="'+path+'" fill="none" stroke="'+BLU+'" stroke-width="1.8"/>'+
+      '<line x1="'+X(-1).toFixed(1)+'" y1="'+Ttop+'" x2="'+X(-1).toFixed(1)+'" y2="'+B+'" stroke="'+RED+'" stroke-dasharray="3 3"/>'+
+      '<line x1="'+X(1).toFixed(1)+'" y1="'+Ttop+'" x2="'+X(1).toFixed(1)+'" y2="'+B+'" stroke="'+RED+'" stroke-dasharray="3 3"/>'+
+      T(X(-1),H-8,"−f_m",{a:"middle",s:8,f:RED})+T(X(1),H-8,"+f_m",{a:"middle",s:8,f:RED})+
+      T(cx,H-8,"f_c",{a:"middle",s:8,f:FAINT})+
+      T(L,HDR+3,"Jakes Doppler spectrum",{s:9,f:INK,w:"600"})+
+      T(R,HDR+3,"f_m = "+fm.toFixed(1)+" Hz",{a:"end",s:9,f:RED,w:"600"}));
+    var rho=Math.pow(10,thr/20);
+    var lcr=Math.sqrt(2*Math.PI)*fm*rho*Math.exp(-rho*rho);
+    var afd=(Math.exp(rho*rho)-1)/(rho*fm*Math.sqrt(2*Math.PI));
+    var fast=Tc<sym*1e-6;
+    out.innerHTML=
+      "  speed "+vk+" km/h = "+v.toFixed(1)+" m/s   wavelength "+lam.toFixed(3)+" m\n"+
+      "  max Doppler shift   f_m = v/λ = <span class='hi'>"+fm.toFixed(1)+" Hz</span>"+
+        "   (spread 2f_m = "+(2*fm).toFixed(1)+" Hz)\n"+
+      "  coherence time      T_c ≈ 0.423/f_m = <span class='hi'>"+(Tc*1000).toFixed(2)+" ms</span>\n"+
+      "  "+"".padEnd(52,"-")+"\n"+
+      "  symbol duration "+sym+" µs   →  <span class='"+(fast?"r":"g")+"'>"+
+        (fast?"FAST":"SLOW")+" fading</span>   (T_c is "+(Tc*1e6/sym).toFixed(0)+"× the symbol)\n"+
+      "  "+"".padEnd(52,"-")+"\n"+
+      "  at a threshold "+thr+" dB below RMS:\n"+
+      "    level crossing rate    "+lcr.toFixed(1)+" fades per second\n"+
+      "    average fade duration  "+(afd*1000).toFixed(2)+" ms  ≈ "+(afd*1e6/sym).toFixed(0)+" symbols\n"+
+      "<span class='f'>  both scale with f_m: move faster and fades come more often but last less time.\n"+
+      "  a stationary user meets few fades, and each can outlast the interleaver.</span>";
+  }
+  ["dp-f","dp-v","dp-sym","dp-thr"].forEach(function(id){$(id).addEventListener("input",draw);});
+  $("dp-rst").onclick=function(){$("dp-f").value=900;$("dp-v").value=50;$("dp-sym").value=3.69;$("dp-thr").value=-10;draw();};
+  draw();
+})();
+
+/* ---------- LAB 40 fading envelope + outage ---------- */
+(function(){
+  var out=$("fd-out"),stage=$("fd-stage");if(!out)return;
+  var mode="ray",seed=null;
+  function gen(){
+    var N=420,br=Math.max(1,Math.min(4,Math.round(num("fd-br",1))));
+    var K=Math.pow(10,num("fd-k",6)/10);
+    var s=[];
+    for(var i=0;i<N;i++){
+      var best=0;
+      for(var b=0;b<br;b++){
+        var x,y;
+        if(mode==="ric"){
+          var A=Math.sqrt(K/(K+1)), sg=Math.sqrt(1/(2*(K+1)));
+          x=A+sg*gauss(); y=sg*gauss();
+        } else { x=Math.sqrt(0.5)*gauss(); y=Math.sqrt(0.5)*gauss(); }
+        var p=x*x+y*y;
+        if(p>best)best=p;             /* selection combining across branches */
+      }
+      s.push(best);
+    }
+    return s;
+  }
+  function draw(){
+    if(!seed) seed=gen();
+    var s=seed,thr=num("fd-thr",-10),br=Math.max(1,Math.round(num("fd-br",1)));
+    var mean=s.reduce(function(a,b){return a+b;},0)/s.length;
+    var dB=s.map(function(p){return 10*Math.log10(p/mean);});
+    var W=560,H=198,L=58,R=W-14,HDR=13,Ttop=30,B=H-26;
+    var lo=-32,hi=12;
+    function X(i){return L+(i/(s.length-1))*(R-L);}
+    function Y(v){return B-((Math.max(lo,Math.min(hi,v))-lo)/(hi-lo))*(B-Ttop);}
+    var path=dB.map(function(v,i){return (i?"L":"M")+X(i).toFixed(1)+" "+Y(v).toFixed(1);}).join(" ");
+    var below=dB.filter(function(v){return v<thr;}).length;
+    var marks="";
+    dB.forEach(function(v,i){ if(v<thr) marks+='<line x1="'+X(i).toFixed(1)+'" y1="'+Y(thr).toFixed(1)+
+      '" x2="'+X(i).toFixed(1)+'" y2="'+B+'" stroke="'+RED+'" stroke-width="0.8" opacity=".35"/>'; });
+    stage.innerHTML=svg(W,H,marks+
+      '<line x1="'+L+'" y1="'+B+'" x2="'+R+'" y2="'+B+'" stroke="'+INK+'" stroke-width="1.5"/>'+
+      '<line x1="'+L+'" y1="'+Ttop+'" x2="'+L+'" y2="'+B+'" stroke="'+INK+'" stroke-width="1.5"/>'+
+      '<line x1="'+L+'" y1="'+Y(0).toFixed(1)+'" x2="'+R+'" y2="'+Y(0).toFixed(1)+'" stroke="'+RULE+'" stroke-dasharray="3 3"/>'+
+      T(L-4,Y(0)+3,"mean",{a:"end",s:8,f:FAINT})+
+      '<line x1="'+L+'" y1="'+Y(thr).toFixed(1)+'" x2="'+R+'" y2="'+Y(thr).toFixed(1)+'" stroke="'+RED+'" stroke-dasharray="4 3"/>'+
+      T(L-4,Y(thr)+3,thr+" dB",{a:"end",s:8,f:RED})+
+      '<path d="'+path+'" fill="none" stroke="'+BLU+'" stroke-width="1.3"/>'+
+      T(L,HDR+3,(mode==="ric"?"Rician K = "+num("fd-k",6)+" dB":"Rayleigh")+
+        (br>1?",  "+br+" branches, selection combining":""),{s:9,f:INK,w:"600"})+
+      T(R,HDR+3,"envelope relative to mean",{a:"end",s:8,f:FAINT}));
+    var g=Math.pow(10,thr/10);
+    var theory1=1-Math.exp(-g);
+    var theoryL=Math.pow(theory1,br);
+    out.innerHTML=
+      "  samples "+s.length+"   threshold "+thr+" dB below the mean\n"+
+      "  "+"".padEnd(52,"-")+"\n"+
+      "  measured outage   <span class='hi'>"+(100*below/s.length).toFixed(2)+"%</span>   ("+below+" samples below)\n"+
+      (mode==="ray"?
+        "  Rayleigh theory   1 − exp(−γ_th/γ̄) = "+(100*theory1).toFixed(2)+"%"+
+          (br>1?"   with "+br+" branches → "+(100*theoryL).toFixed(3)+"%":"")+"\n":
+        "  <span class='f'>Rician has no closed form this simple; the LOS component fills the deep fades.</span>\n")+
+      "  "+"".padEnd(52,"-")+"\n"+
+      "  deepest fade this run  "+Math.min.apply(null,dB).toFixed(1)+" dB below mean\n"+
+      (br>1?"<span class='f'>  each extra branch multiplies the outage probability, because all branches must\n"+
+            "  fade together. that is diversity attacking the exponent, not the coefficient.</span>"
+           :"<span class='f'>  raise the branches to 2 and watch the outage fall by roughly its own square.\n"+
+            "  10 dB more power would only divide it by ten.</span>");
+  }
+  $("fd-ray").onclick=function(){mode="ray";$("fd-ric").classList.remove("on");this.classList.add("on");seed=null;draw();};
+  $("fd-ric").onclick=function(){mode="ric";$("fd-ray").classList.remove("on");this.classList.add("on");seed=null;draw();};
+  $("fd-new").onclick=function(){seed=null;draw();};
+  ["fd-k","fd-thr","fd-br"].forEach(function(id){$(id).addEventListener("input",function(){seed=null;draw();});});
+  draw();
+})();
+
+/* ---------- LAB 41 link budget ---------- */
+(function(){
+  var out=$("lb-out"),stage=$("lb-stage");if(!out)return;
+  function qnorm(p){ /* inverse normal CDF, Acklam approximation */
+    var a=[-39.696830,220.946098,-275.928510,138.357751,-30.664798,2.506628];
+    var b=[-54.476098,161.585836,-155.698979,66.801311,-13.280681];
+    var c=[-0.007784894002,-0.32239645,-2.400758,-2.549732,4.374664,2.938163];
+    var d=[0.007784695709,0.32246712,2.445134,3.754408];
+    var pl=0.02425;
+    if(p<pl){var q=Math.sqrt(-2*Math.log(p));
+      return (((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);}
+    if(p>1-pl){var q2=Math.sqrt(-2*Math.log(1-p));
+      return -(((((c[0]*q2+c[1])*q2+c[2])*q2+c[3])*q2+c[4])*q2+c[5])/((((d[0]*q2+d[1])*q2+d[2])*q2+d[3])*q2+1);}
+    var q3=p-0.5,r=q3*q3;
+    return (((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q3/(((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1);
+  }
+  function draw(){
+    var pt=num("lb-pt",43),gt=num("lb-gt",17),gr=num("lb-gr",0),feed=num("lb-feed",3),
+        f=num("lb-f",900),d=num("lb-d",3),n=num("lb-n",3.5),bwk=num("lb-bw",200),
+        nf=num("lb-nf",5),req=num("lb-snr",9),sig=num("lb-sig",8),avail=num("lb-avail",90);
+    var eirp=pt+gt-feed;
+    var pl0=32.44+20*Math.log10(0.1)+20*Math.log10(f);
+    var pl=pl0+10*n*Math.log10(d/0.1);
+    var pr=eirp-pl+gr;
+    var N=-174+10*Math.log10(bwk*1000)+nf;
+    var snr=pr-N, margin=snr-req;
+    var z=qnorm(Math.min(0.9999,Math.max(0.5001,avail/100)));
+    var shadowNeed=z*sig;
+    var rows=[["transmit power",pt,pt],["+ antenna gain",gt,pt+gt],["− feeder loss",-feed,eirp],
+              ["= EIRP",null,eirp],["− path loss ("+d+" km, n="+n+")",-pl,eirp-pl],
+              ["+ rx antenna gain",gr,pr],["= received power",null,pr],
+              ["− noise floor ("+bwk+" kHz, NF "+nf+")",null,N],["= available SNR",null,snr]];
+    var W=560,H=150,L=14,barW=W-150;
+    var s="",y=16;
+    rows.forEach(function(r){
+      if(r[1]!==null){
+        s+=T(L,y,r[0],{s:9,f:SOFT})+T(W-96,y,(r[1]>0?"+":"")+r[1].toFixed(1),{a:"end",s:9,f:r[1]>0?GRN:RED});
+      } else {
+        s+=T(L,y,r[0],{s:9,f:INK,w:"600"});
+      }
+      s+=T(W-14,y,r[2].toFixed(1)+" dB"+(r[0].indexOf("SNR")>=0?"":"m"),{a:"end",s:9,f:INK,w:r[1]===null?"600":"400"});
+      y+=15;
+    });
+    stage.innerHTML=svg(W,H,s+
+      '<line x1="'+L+'" y1="'+(y-11)+'" x2="'+(W-14)+'" y2="'+(y-11)+'" stroke="'+INK+'" stroke-width="1"/>');
+    var ok=margin>=shadowNeed;
+    out.innerHTML=
+      "  available SNR      <span class='hi'>"+snr.toFixed(1)+" dB</span>\n"+
+      "  required SNR       "+req.toFixed(1)+" dB\n"+
+      "  raw link margin    <span class='hi'>"+margin.toFixed(1)+" dB</span>\n"+
+      "  "+"".padEnd(52,"-")+"\n"+
+      "  shadowing σ "+sig+" dB, edge availability "+avail+"%\n"+
+      "  → shadow margin needed  z·σ = "+z.toFixed(2)+"×"+sig+" = <span class='hi'>"+shadowNeed.toFixed(1)+" dB</span>\n"+
+      "  → verdict  "+(ok?"<span class='g'>link closes with "+(margin-shadowNeed).toFixed(1)+
+          " dB spare for multipath</span>":"<span class='r'>short by "+(shadowNeed-margin).toFixed(1)+
+          " dB before multipath is even considered</span>")+"\n"+
+      "  "+"".padEnd(52,"-")+"\n"+
+      "  noise floor  −174 + 10log10("+(bwk*1000)+") + "+nf+" = "+N.toFixed(1)+" dBm\n"+
+      "  max range at this margin ≈ "+
+        (d*Math.pow(10,(margin-shadowNeed)/(10*n))).toFixed(2)+" km\n"+
+      "<span class='f'>  a Rayleigh channel with no diversity wants roughly 20 dB more again for 1%\n"+
+      "  outage. that gap is what diversity and MIMO exist to close.</span>";
+  }
+  ["lb-pt","lb-gt","lb-gr","lb-feed","lb-f","lb-d","lb-n","lb-bw","lb-nf","lb-snr","lb-sig","lb-avail"]
+    .forEach(function(id){$(id).addEventListener("input",draw);});
+  $("lb-rst").onclick=function(){
+    var D={"lb-pt":43,"lb-gt":17,"lb-gr":0,"lb-feed":3,"lb-f":900,"lb-d":3,"lb-n":3.5,
+           "lb-bw":200,"lb-nf":5,"lb-snr":9,"lb-sig":8,"lb-avail":90};
+    for(var k in D)$(k).value=D[k];draw();};
+  draw();
+})();
+
+})();
+</script>
+<script>
+/* ===== WIRELESS PASS 2 · labs 42-47 ===== */
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+var INK="var(--ink)",SOFT="var(--ink-soft)",FAINT="var(--ink-faint)",RULE="var(--rule)",
+    RED="var(--pen-red)",BLU="var(--pen-blue)",GRN="var(--pen-green)",AMB="var(--pen-amber)",
+    WHT="var(--white)";
+function svg(w,h,b){return '<svg viewBox="0 0 '+w+' '+h+'" style="border:1.5px solid var(--ink);background:var(--white)">'+b+'</svg>';}
+function T(x,y,s,o){o=o||{};return '<text x="'+x+'" y="'+y+'" font-size="'+(o.s||9)+'" font-family="monospace" fill="'+(o.f||SOFT)+'"'+
+  (o.a?' text-anchor="'+o.a+'"':'')+(o.w?' font-weight="'+o.w+'"':'')+'>'+s+'</text>';}
+function num(id,d){var v=parseFloat($(id).value);return isNaN(v)?d:v;}
+function pad(s,n){s=String(s);while(s.length<n)s=" "+s;return s;}
+function gauss(){var u=0,v=0;while(u===0)u=Math.random();while(v===0)v=Math.random();
+  return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+/* Abramowitz & Stegun 7.1.26 */
+function erfc(x){
+  var z=Math.abs(x),t=1/(1+z/2);
+  var r=t*Math.exp(-z*z-1.26551223+t*(1.00002368+t*(0.37409196+t*(0.09678418+
+    t*(-0.18628806+t*(0.27886807+t*(-1.13520398+t*(1.48851587+
+    t*(-0.82215223+t*0.17087277)))))))));
+  return x>=0?r:2-r;
+}
+function Q(x){return 0.5*erfc(x/Math.SQRT2);}
+function fmtP(p){
+  if(p<=0)return "< 1e-16";
+  if(p>=0.1)return p.toFixed(3);
+  var e=Math.floor(Math.log10(p));
+  return (p/Math.pow(10,e)).toFixed(1)+"e"+e;
+}
+
+/* ---------- LAB 42 constellations ---------- */
+(function(){
+  var out=$("cn-out"),stage=$("cn-stage");if(!out)return;
+  var noise=null;
+  function pts(M){
+    var a=[];
+    if(M===2){a.push([-1,0]);a.push([1,0]);return a;}
+    var k=Math.sqrt(M);
+    for(var i=0;i<k;i++)for(var j=0;j<k;j++) a.push([2*i-(k-1),2*j-(k-1)]);
+    return a;
+  }
+  function ber(M,ebn0db){
+    var ebn0=Math.pow(10,ebn0db/10);
+    if(M<=4) return Q(Math.sqrt(2*ebn0));
+    var k=Math.log2(M), esn0=ebn0*k;
+    var ps=4*(1-1/Math.sqrt(M))*Q(Math.sqrt(3*esn0/(M-1)));
+    return Math.min(0.5,ps/k);
+  }
+  function draw(){
+    var M=parseInt($("cn-mod").value),ebn0=num("cn-ebn0",10),
+        Rs=num("cn-rs",270),al=num("cn-a",0.35);
+    var P=pts(M),k=Math.log2(M);
+    /* normalise to unit average energy, then scale noise by Es/N0 */
+    var e=0;P.forEach(function(p){e+=p[0]*p[0]+p[1]*p[1];});e/=P.length;
+    var sc=1/Math.sqrt(e);
+    var esn0=Math.pow(10,ebn0/10)*k;
+    var sigma=Math.sqrt(1/(2*esn0));
+    var W=560,H=250,S=Math.min(W*0.42,H-72),cx=W*0.27,cy=H/2+8,R=S/2;
+    if(!noise||noise.length<600){noise=[];for(var i=0;i<600;i++)noise.push([gauss(),gauss()]);}
+    var cloud="",ideal="";
+    var per=Math.max(1,Math.floor(600/P.length));
+    P.forEach(function(p,pi){
+      var x=p[0]*sc,y=p[1]*sc;
+      ideal+='<circle cx="'+(cx+x*R).toFixed(1)+'" cy="'+(cy-y*R).toFixed(1)+'" r="2.2" fill="'+BLU+'"/>';
+      for(var n=0;n<per;n++){
+        var g=noise[(pi*per+n)%noise.length];
+        var nx=x+g[0]*sigma,ny=y+g[1]*sigma;
+        cloud+='<circle cx="'+(cx+nx*R).toFixed(1)+'" cy="'+(cy-ny*R).toFixed(1)+'" r="0.9" fill="'+RED+'" opacity=".38"/>';
+      }
+    });
+    var pb=ber(M,ebn0);
+    /* the BER curve, right-hand panel */
+    var px=W*0.60,pw=W-px-16,ph=H-72,py=34;
+    function CX(db){return px+((db-0)/24)*pw;}
+    function CY(p){var l=Math.max(-8,Math.log10(Math.max(p,1e-8)));return py+((0-l)/8)*ph;}
+    var curve="";
+    for(var db=0;db<=24;db+=0.5){
+      curve+=(db?"L":"M")+CX(db).toFixed(1)+" "+CY(ber(M,db)).toFixed(1);
+    }
+    var grid="";
+    for(var d2=0;d2<=24;d2+=6) grid+='<line x1="'+CX(d2).toFixed(1)+'" y1="'+py+'" x2="'+CX(d2).toFixed(1)+'" y2="'+(py+ph)+'" stroke="'+RULE+'" stroke-width=".6" opacity=".5"/>'+
+      T(CX(d2),py+ph+12,d2,{a:"middle",s:8,f:FAINT});
+    for(var l2=0;l2>=-8;l2-=2) grid+='<line x1="'+px+'" y1="'+CY(Math.pow(10,l2)).toFixed(1)+'" x2="'+(px+pw)+'" y2="'+CY(Math.pow(10,l2)).toFixed(1)+'" stroke="'+RULE+'" stroke-width=".6" opacity=".5"/>'+
+      T(px-4,CY(Math.pow(10,l2))+3,"1e"+l2,{a:"end",s:8,f:FAINT});
+    stage.innerHTML=svg(W,H,
+      T(16,16,"constellation with noise",{s:9,f:INK,w:"600"})+
+      T(px,16,"bit error rate vs Eb/N0",{s:9,f:INK,w:"600"})+
+      '<line x1="'+(cx-R-14)+'" y1="'+cy+'" x2="'+(cx+R+14)+'" y2="'+cy+'" stroke="'+RULE+'" stroke-width="1"/>'+
+      '<line x1="'+cx+'" y1="'+(cy-R-14)+'" x2="'+cx+'" y2="'+(cy+R+14)+'" stroke="'+RULE+'" stroke-width="1"/>'+
+      T(cx+R+16,cy+3,"I",{s:8,f:FAINT})+T(cx+4,cy-R-8,"Q",{s:8,f:FAINT})+
+      cloud+ideal+
+      grid+
+      '<path d="'+curve+'" fill="none" stroke="'+BLU+'" stroke-width="1.8"/>'+
+      '<circle cx="'+CX(Math.min(24,Math.max(0,ebn0))).toFixed(1)+'" cy="'+CY(pb).toFixed(1)+'" r="3.4" fill="'+RED+'"/>'+
+      T(px+pw,py+ph+24,"Eb/N0 dB",{a:"end",s:8,f:FAINT}));
+    var Rb=Rs*k, B=Rs*(1+al), eff=Rb/B;
+    out.innerHTML=
+      "  "+(M===2?"BPSK":M===4?"QPSK":M+"-QAM")+"   "+k+" bit"+(k>1?"s":"")+" per symbol\n"+
+      "  symbol rate "+Rs+" kBd  →  bit rate <span class='hi'>"+Rb.toFixed(0)+" kbit/s</span>\n"+
+      "  bandwidth   Rs·(1+α) = "+B.toFixed(0)+" kHz   spectral efficiency "+eff.toFixed(2)+" bit/s/Hz\n"+
+      "  "+"".padEnd(52,"-")+"\n"+
+      "  Eb/N0 "+ebn0.toFixed(1)+" dB   Es/N0 "+(10*Math.log10(esn0)).toFixed(1)+" dB\n"+
+      "  bit error rate  <span class='"+(pb<1e-5?"g":pb<1e-3?"":"r")+"'>"+fmtP(pb)+"</span>"+
+        (pb<1e-5?"   usable":pb<1e-3?"   marginal, needs coding":"   unusable without heavy coding")+"\n"+
+      "  Eb/N0 for 1e-6 with this scheme  ≈ "+(function(){
+        for(var d=0;d<=40;d+=0.1) if(ber(M,d)<1e-6) return d.toFixed(1);
+        return ">40";})()+" dB\n"+
+      "<span class='f'>  the blue dots are the ideal points; the red cloud is what the receiver sees.\n"+
+      "  when clouds start touching, the decision boundary is being crossed.</span>";
+  }
+  ["cn-mod","cn-ebn0","cn-rs","cn-a"].forEach(function(id){$(id).addEventListener("input",draw);
+    $(id).addEventListener("change",draw);});
+  $("cn-new").onclick=function(){noise=null;draw();};
+  $("cn-rst").onclick=function(){$("cn-mod").value="4";$("cn-ebn0").value=10;$("cn-rs").value=270;
+    $("cn-a").value=0.35;noise=null;draw();};
+  draw();
+})();
+
+/* ---------- LAB 43 MFSK bandwidth vs power ---------- */
+(function(){
+  var out=$("mf-out"),stage=$("mf-stage");if(!out)return;
+  function psMFSK(M,esn0){ return Math.min(1,(M-1)*Q(Math.sqrt(esn0))); }
+  function ebn0For(M,target){
+    for(var db=-2;db<=30;db+=0.05){
+      var k=Math.log2(M), esn0=Math.pow(10,db/10)*k;
+      if(psMFSK(M,esn0)<target) return db;
+    }
+    return null;
+  }
+  function qamEbn0For(M,target){
+    for(var db=0;db<=45;db+=0.05){
+      var k=Math.log2(M),esn0=Math.pow(10,db/10)*k;
+      var ps=M<=4?2*Q(Math.sqrt(2*Math.pow(10,db/10))):4*(1-1/Math.sqrt(M))*Q(Math.sqrt(3*esn0/(M-1)));
+      if(ps<target)return db;
+    }
+    return null;
+  }
+  function draw(){
+    var M=parseInt($("mf-m").value),Rs=num("mf-rs",100),target=num("mf-pe",0.001);
+    var W=560,H=222,L=54,R=W-16,Ttop=30,B=H-42,HDR=14;
+    var Ms=[2,4,8,16,32,64];
+    var fsk=Ms.map(function(m){return {m:m,e:ebn0For(m,target),eff:Math.log2(m)/m};});
+    var qam=[4,16,64,256].map(function(m){return {m:m,e:qamEbn0For(m,target),eff:Math.log2(m)};});
+    var all=fsk.concat(qam).filter(function(o){return o.e!==null;});
+    var lo=Math.min.apply(null,all.map(function(o){return o.e;}))-2,
+        hi=Math.max.apply(null,all.map(function(o){return o.e;}))+2;
+    var effs=all.map(function(o){return o.eff;});
+    var elo=0,ehi=Math.max.apply(null,effs)*1.15;
+    function X(e){return L+((e-lo)/(hi-lo))*(R-L);}
+    function Y(f){return B-((f-elo)/(ehi-elo))*(B-Ttop);}
+    var s="";
+    /* shannon bound: eff = log2(1+SNR), with SNR = eff*Eb/N0 -> iterate */
+    var sh="";
+    for(var f=0.1;f<=ehi;f+=0.05){
+      var eb=(Math.pow(2,f)-1)/f;
+      var ebdb=10*Math.log10(eb);
+      if(ebdb>=lo&&ebdb<=hi) sh+=(sh?"L":"M")+X(ebdb).toFixed(1)+" "+Y(f).toFixed(1);
+    }
+    if(sh) s+='<path d="'+sh+'" fill="none" stroke="'+GRN+'" stroke-width="1.4" stroke-dasharray="4 3"/>';
+    var fp="",qp="";
+    fsk.forEach(function(o,i){ if(o.e===null)return;
+      fp+=(fp?"L":"M")+X(o.e).toFixed(1)+" "+Y(o.eff).toFixed(1);
+      s+='<circle cx="'+X(o.e).toFixed(1)+'" cy="'+Y(o.eff).toFixed(1)+'" r="'+(o.m===M?4.2:2.6)+'" fill="'+
+         (o.m===M?RED:BLU)+'"/>';
+      if(o.m===M||o.m===2||o.m===8||o.m===32)
+        s+=T(X(o.e)+7,Y(o.eff)-5,o.m,{s:8,f:o.m===M?RED:FAINT});});
+    qam.forEach(function(o){ if(o.e===null)return;
+      qp+=(qp?"L":"M")+X(o.e).toFixed(1)+" "+Y(o.eff).toFixed(1);
+      s+='<circle cx="'+X(o.e).toFixed(1)+'" cy="'+Y(o.eff).toFixed(1)+'" r="2.6" fill="'+AMB+'"/>'+
+         T(X(o.e)+6,Y(o.eff)+3,o.m,{s:8,f:AMB});});
+    s='<path d="'+fp+'" fill="none" stroke="'+BLU+'" stroke-width="1.5"/>'+
+      '<path d="'+qp+'" fill="none" stroke="'+AMB+'" stroke-width="1.5"/>'+s;
+    var gl="";
+    for(var d=Math.ceil(lo);d<=hi;d+=4) gl+='<line x1="'+X(d).toFixed(1)+'" y1="'+Ttop+'" x2="'+X(d).toFixed(1)+'" y2="'+B+'" stroke="'+RULE+'" stroke-width=".6" opacity=".5"/>'+
+      T(X(d),B+13,d,{a:"middle",s:8,f:FAINT});
+    stage.innerHTML=svg(W,H,gl+
+      '<line x1="'+L+'" y1="'+B+'" x2="'+R+'" y2="'+B+'" stroke="'+INK+'" stroke-width="1.5"/>'+
+      '<line x1="'+L+'" y1="'+Ttop+'" x2="'+L+'" y2="'+B+'" stroke="'+INK+'" stroke-width="1.5"/>'+
+      s+
+      T(L,HDR+3,"bandwidth efficiency against power",{s:9,f:INK,w:"600"})+
+      T(R,HDR+3,"MFSK",{a:"end",s:8,f:BLU})+
+      T(R-40,HDR+3,"QAM",{a:"end",s:8,f:AMB})+
+      T(R-78,HDR+3,"Shannon",{a:"end",s:8,f:GRN})+
+      T(6,Ttop+8,"bit/s/Hz",{s:8,f:FAINT})+
+      T(R,H-2,"Eb/N0 dB required",{a:"end",s:8,f:FAINT}));
+    var k=Math.log2(M),e=ebn0For(M,target);
+    out.innerHTML=
+      "  "+M+"-FSK   "+k+" bits/symbol   symbol rate "+Rs+" kBd\n"+
+      "  bit rate    "+(Rs*k).toFixed(0)+" kbit/s\n"+
+      "  bandwidth   ≈ M·Rs = <span class='hi'>"+(M*Rs).toFixed(0)+" kHz</span>\n"+
+      "  efficiency  log2(M)/M = <span class='hi'>"+(k/M).toFixed(3)+" bit/s/Hz</span>\n"+
+      "  "+"".padEnd(52,"-")+"\n"+
+      "  Eb/N0 for symbol error "+target+"   <span class='hi'>"+(e===null?">30":e.toFixed(1))+" dB</span>\n"+
+      "  doubling M to "+(M*2)+" would need "+(function(){var v=ebn0For(M*2,target);
+        return v===null?"—":(v-e>=0?"+":"")+(v-e).toFixed(2)+" dB";})()+
+        " and double the bandwidth\n"+
+      "<span class='f'>  MFSK walks down and left: less power, worse efficiency. QAM walks up and right.\n"+
+      "  the dashed line is Shannon; nothing operates to the left of it.</span>";
+  }
+  ["mf-m","mf-rs","mf-pe"].forEach(function(id){$(id).addEventListener("input",draw);
+    $(id).addEventListener("change",draw);});
+  $("mf-rst").onclick=function(){$("mf-m").value="8";$("mf-rs").value=100;$("mf-pe").value=0.001;draw();};
+  draw();
+})();
+
+/* ---------- LAB 44 DSSS ---------- */
+(function(){
+  var out=$("ds-out"),stage=$("ds-stage");if(!out)return;
+  var data=null,code=null;
+  function build(){
+    var N=Math.max(2,Math.min(64,Math.round(num("ds-n",16))));
+    if(!data||data.length!==6){data=[];for(var i=0;i<6;i++)data.push(Math.random()<0.5?-1:1);}
+    if(!code||code.length!==N){code=[];for(var j=0;j<N;j++)code.push(Math.random()<0.5?-1:1);}
+    return N;
+  }
+  function draw(){
+    var N=build(),jdb=num("ds-j",10),Rb=num("ds-rb",9.6);
+    var W=560,H=250,L=14,R=W-14,rowH=44,HDR=14;
+    var chips=[],spread=[],recv=[],desp=[];
+    var jamp=Math.pow(10,jdb/20);
+    data.forEach(function(b){
+      for(var c=0;c<N;c++){chips.push(code[c]);spread.push(b*code[c]);}
+    });
+    /* narrowband jammer: a constant-ish tone, plus a little noise */
+    for(var i=0;i<spread.length;i++){
+      var j=jamp*Math.cos(2*Math.PI*i/7);
+      recv.push(spread[i]+j);
+      desp.push(recv[i]*chips[i]);
+    }
+    var bits=[],jres=[];
+    for(var b2=0;b2<data.length;b2++){
+      var acc=0,jacc=0;
+      for(var c2=0;c2<N;c2++){acc+=desp[b2*N+c2];jacc+=jamp*Math.cos(2*Math.PI*(b2*N+c2)/7)*chips[b2*N+c2];}
+      bits.push(acc/N);jres.push(jacc/N);
+    }
+    function row(y,arr,col,label,scale){
+      var n=arr.length,bw=(R-L)/n,s=T(L,y-6,label,{s:8,f:FAINT});
+      var mid=y+rowH/2;
+      s+='<line x1="'+L+'" y1="'+mid+'" x2="'+R+'" y2="'+mid+'" stroke="'+RULE+'" stroke-width=".8"/>';
+      var d="";
+      arr.forEach(function(v,i){
+        var yy=mid-Math.max(-1,Math.min(1,v/scale))*(rowH/2-3);
+        d+=(i?"L":"M")+(L+i*bw).toFixed(1)+" "+yy.toFixed(1)+" L"+(L+(i+1)*bw).toFixed(1)+" "+yy.toFixed(1);
+      });
+      s+='<path d="'+d+'" fill="none" stroke="'+col+'" stroke-width="1.3"/>';
+      return s;
+    }
+    var y0=HDR+16;
+    var body=T(L,HDR+3,"one bit becomes "+N+" chips, then comes back",{s:9,f:INK,w:"600"})+
+      row(y0+8,spread,BLU,"transmitted: data × code",1.2)+
+      row(y0+8+rowH+20,recv,RED,"received: signal + narrowband jammer",Math.max(1.2,jamp*1.2))+
+      row(y0+8+2*(rowH+20),desp,AMB,"after despreading: × code again",Math.max(1.2,jamp*1.2));
+    /* integrated decisions */
+    var dy=y0+8+3*(rowH+20)+4,bw2=(R-L)/data.length;
+    var dec="";
+    bits.forEach(function(v,i){
+      var okv=(v>0)===(data[i]>0);
+      dec+='<rect x="'+(L+i*bw2+2).toFixed(1)+'" y="'+dy+'" width="'+(bw2-4).toFixed(1)+'" height="20" fill="'+
+        (okv?GRN:RED)+'" opacity=".28" stroke="'+(okv?GRN:RED)+'"/>'+
+        T(L+i*bw2+bw2/2,dy+14,(v>0?"+1":"-1"),{a:"middle",s:9,f:INK,w:"600"});
+    });
+    body+=T(L,dy-4,"integrate each bit and decide",{s:8,f:FAINT})+dec;
+    stage.innerHTML=svg(W,dy+30,body);
+    var gp=10*Math.log10(N);
+    var errs=bits.filter(function(v,i){return (v>0)!==(data[i]>0);}).length;
+    out.innerHTML=
+      "  chips per bit   N = "+N+"\n"+
+      "  processing gain G_p = 10log10("+N+") = <span class='hi'>"+gp.toFixed(1)+" dB</span>\n"+
+      "  chip rate       "+(Rb*N).toFixed(0)+" kchip/s from "+Rb+" kbit/s\n"+
+      "  occupied band   roughly "+N+"× wider, at 1/"+N+" the spectral density\n"+
+      "  "+"".padEnd(52,"-")+"\n"+
+      "  jammer          +"+jdb+" dB relative to the signal\n"+
+      "  after despread  jammer residue ≈ "+(20*Math.log10(Math.max(1e-6,
+        jres.reduce(function(a,b){return a+Math.abs(b);},0)/jres.length))).toFixed(1)+" dB\n"+
+      "  effective       "+(jdb-gp).toFixed(1)+" dB  →  "+
+        (jdb-gp<0?"<span class='g'>jammer is below the signal after despreading</span>"
+                 :"<span class='r'>jammer still dominates: raise N</span>")+"\n"+
+      "  bit errors this run  "+(errs?"<span class='r'>"+errs+" of "+bits.length+"</span>":"<span class='g'>0 of "+bits.length+"</span>")+"\n"+
+      "<span class='f'>  despreading multiplies by the same ±1 code, so the signal reassembles and the\n"+
+      "  jammer is spread for the first time. thermal noise is unaffected by any of this.</span>";
+  }
+  ["ds-n","ds-j","ds-rb"].forEach(function(id){$(id).addEventListener("input",function(){code=null;draw();});});
+  $("ds-new").onclick=function(){data=null;code=null;draw();};
+  $("ds-rst").onclick=function(){$("ds-n").value=16;$("ds-j").value=10;$("ds-rb").value=9.6;
+    data=null;code=null;draw();};
+  draw();
+})();
+
+/* ---------- LAB 45 OFDM ---------- */
+(function(){
+  var out=$("of-out"),stage=$("of-stage");if(!out)return;
+  var mode="spec";
+  function draw(){
+    var BW=num("of-bw",20),N=Math.max(4,Math.min(2048,Math.round(num("of-n",64)))),
+        cp=num("of-cp",0.8),ds=num("of-ds",0.5);
+    var df=BW*1e6/N, Tu=1/df*1e6;                 /* µs */
+    var W=560,H=200,L=44,R=W-14,HDR=14,Ttop=32,B=H-30;
+    var body="";
+    if(mode==="spec"){
+      var show=Math.min(9,N);
+      function X(i){return L+((i+0.5)/show)*(R-L);}
+      var sh="";
+      for(var k=0;k<show;k++){
+        var d="";
+        for(var t=-3;t<=3;t+=0.04){
+          var xx=X(k)+t*((R-L)/show);
+          var sinc=Math.abs(t)<1e-6?1:Math.sin(Math.PI*t)/(Math.PI*t);
+          var yy=B-Math.abs(sinc)*(B-Ttop)*0.92;
+          if(xx>=L&&xx<=R) d+=(d?"L":"M")+xx.toFixed(1)+" "+yy.toFixed(1);
+        }
+        sh+='<path d="'+d+'" fill="none" stroke="'+(k===Math.floor(show/2)?BLU:RULE)+
+            '" stroke-width="'+(k===Math.floor(show/2)?1.8:1)+'" opacity="'+(k===Math.floor(show/2)?1:.85)+'"/>';
+      }
+      var marks="";
+      for(var m=0;m<show;m++) marks+='<line x1="'+X(m).toFixed(1)+'" y1="'+(B-3)+'" x2="'+X(m).toFixed(1)+'" y2="'+(B+3)+'" stroke="'+INK+'" stroke-width="1"/>';
+      body=sh+marks+
+        T(X(Math.floor(show/2)),Ttop-4,"peak of one subcarrier",{a:"middle",s:8,f:BLU})+
+        T(X(Math.floor(show/2)+1),B+16,"← every neighbour is at a null here",{s:8,f:FAINT})+
+        T(L,HDR+3,"overlapping yet orthogonal",{s:9,f:INK,w:"600"})+
+        T(R,HDR+3,"Δf = "+(df/1000).toFixed(1)+" kHz",{a:"end",s:9,f:RED,w:"600"});
+    } else {
+      var tot=Tu+cp;
+      function TX(t){return L+(t/(tot*2.2))*(R-L);}
+      var yTop=Ttop+6,hh=26;
+      function sym(off,label){
+        var s="";
+        s+='<rect x="'+TX(off).toFixed(1)+'" y="'+yTop+'" width="'+(TX(cp)-TX(0)).toFixed(1)+'" height="'+hh+
+           '" fill="'+AMB+'" opacity=".3" stroke="'+AMB+'"/>';
+        s+='<rect x="'+TX(off+cp).toFixed(1)+'" y="'+yTop+'" width="'+(TX(Tu)-TX(0)).toFixed(1)+'" height="'+hh+
+           '" fill="'+BLU+'" opacity=".22" stroke="'+BLU+'"/>';
+        s+=T(TX(off+cp)+4,yTop+17,label,{s:8,f:INK});
+        s+=T(TX(off)+3,yTop-4,"CP",{s:7,f:AMB});
+        return s;
+      }
+      body=sym(0,"useful symbol "+Tu.toFixed(1)+" µs")+sym(tot,"next symbol");
+      /* delay spread bar */
+      var dsy=yTop+hh+22;
+      body+='<rect x="'+TX(0).toFixed(1)+'" y="'+dsy+'" width="'+(TX(ds)-TX(0)).toFixed(1)+'" height="12" fill="'+
+        (ds<=cp?GRN:RED)+'" opacity=".45" stroke="'+(ds<=cp?GRN:RED)+'"/>'+
+        T(TX(Math.max(ds,cp))+6,dsy+10,"delay spread "+ds+" µs "+(ds<=cp?"fits inside the prefix":"OVERRUNS the prefix"),
+          {s:8,f:ds<=cp?GRN:RED});
+      body+='<line x1="'+TX(cp).toFixed(1)+'" y1="'+(yTop-8)+'" x2="'+TX(cp).toFixed(1)+'" y2="'+(dsy+18)+
+        '" stroke="'+INK+'" stroke-width="1" stroke-dasharray="3 2"/>';
+      body+=T(L,HDR+3,"one symbol in time",{s:9,f:INK,w:"600"})+
+        T(R,HDR+3,"CP overhead "+(100*cp/(Tu+cp)).toFixed(1)+"%",{a:"end",s:9,f:RED,w:"600"});
+    }
+    stage.innerHTML=svg(W,H,body);
+    var papr=10*Math.log10(N);
+    var okcp=ds<=cp;
+    out.innerHTML=
+      "  bandwidth "+BW+" MHz over "+N+" subcarriers\n"+
+      "  subcarrier spacing  Δf = BW/N = <span class='hi'>"+(df/1000).toFixed(2)+" kHz</span>\n"+
+      "  useful symbol       T_u = 1/Δf = <span class='hi'>"+Tu.toFixed(2)+" µs</span>\n"+
+      "  cyclic prefix       "+cp+" µs   overhead <span class='hi'>"+(100*cp/(Tu+cp)).toFixed(1)+"%</span>\n"+
+      "  "+"".padEnd(52,"-")+"\n"+
+      "  delay spread "+ds+" µs vs prefix "+cp+" µs\n"+
+      "  → "+(okcp?"<span class='g'>echoes land inside the prefix: no ISI, orthogonality holds</span>"
+                 :"<span class='r'>echoes overrun the prefix: ISI and ICI on every subcarrier</span>")+"\n"+
+      "  coherence bandwidth ≈ "+(1/(5*ds*1e-6)/1000).toFixed(0)+" kHz vs Δf "+(df/1000).toFixed(1)+" kHz  →  "+
+        (df<1/(5*ds*1e-6)/1000?"<span class='g'>each subcarrier sees flat fading</span>"
+                              :"<span class='r'>subcarriers are too wide to be flat</span>")+"\n"+
+      "  "+"".padEnd(52,"-")+"\n"+
+      "  worst-case PAPR  10log10("+N+") = <span class='hi'>"+papr.toFixed(1)+" dB</span>"+
+        (papr>15?"   <span class='r'>large back-off needed</span>":"")+"\n"+
+      "<span class='f'>  raise the subcarrier count and each one narrows, which helps flatness and hurts\n"+
+      "  PAPR and Doppler tolerance. that trade is what 5G's scalable numerology exposes.</span>";
+  }
+  $("of-spec").onclick=function(){mode="spec";$("of-time").classList.remove("on");this.classList.add("on");draw();};
+  $("of-time").onclick=function(){mode="time";$("of-spec").classList.remove("on");this.classList.add("on");draw();};
+  ["of-bw","of-n","of-cp","of-ds"].forEach(function(id){$(id).addEventListener("input",draw);});
+  $("of-rst").onclick=function(){$("of-bw").value=20;$("of-n").value=64;$("of-cp").value=0.8;
+    $("of-ds").value=0.5;draw();};
+  draw();
+})();
+
+/* ---- shared rate-1/2 K=3 encoder, generators 7 and 5 octal ---- */
+var ST=["Sa","Sb","Sc","Sd"];                 /* (p1,p2) = 00,01,10,11 */
+function stIdx(p1,p2){return p1*2+p2;}
+function edge(st,m){
+  var p1=st>>1,p2=st&1;
+  var x1=m^p1^p2, x2=m^p2;
+  return {out:""+x1+x2, next:stIdx(m,p1)};
+}
+function encode(bits){
+  var st=0,res=[];
+  bits.forEach(function(m){var e=edge(st,m);res.push({m:m,from:st,to:e.next,out:e.out});st=e.next;});
+  return res;
+}
+
+/* ---------- LAB 46 convolutional encoder ---------- */
+(function(){
+  var out=$("cv-out"),stage=$("cv-stage");if(!out)return;
+  var i=0;
+  function bits(){return ($("cv-in").value||"").replace(/[^01]/g,"").slice(0,14).split("").map(Number);}
+  function draw(){
+    var b=bits(),tr=encode(b),n=Math.min(i,tr.length);
+    var W=560,H=210,HDR=14;
+    /* register picture */
+    var rx=24,ry=HDR+16,bw=52,bh=30;
+    var st=n?tr[n-1].to:0, cur=n?tr[n-1]:null;
+    var p1=st>>1,p2=st&1, m=cur?cur.m:"–";
+    var body=T(rx,HDR+3,"shift register and taps",{s:9,f:INK,w:"600"});
+    [[m,"m"],[p1,"p1"],[p2,"p2"]].forEach(function(c,k){
+      body+='<rect x="'+(rx+k*bw)+'" y="'+ry+'" width="'+(bw-6)+'" height="'+bh+
+        '" fill="'+(k===0?"var(--hl-yellow)":WHT)+'" stroke="'+INK+'" stroke-width="1.5"/>'+
+        T(rx+k*bw+(bw-6)/2,ry+20,c[0],{a:"middle",s:13,f:INK,w:"700"})+
+        T(rx+k*bw+(bw-6)/2,ry+bh+12,c[1],{a:"middle",s:8,f:FAINT});
+    });
+    var ox=rx+3*bw+30;
+    body+=T(ox,ry+12,"X1 = m ⊕ p1 ⊕ p2  = "+(cur?cur.out[0]:"–"),{s:10,f:RED,w:"600"})+
+          T(ox,ry+30,"X2 = m ⊕ p2        = "+(cur?cur.out[1]:"–"),{s:10,f:BLU,w:"600"})+
+          T(ox,ry+50,"state "+ST[st]+"  ("+p1+p2+")",{s:9,f:FAINT});
+    /* output stream */
+    var sy=ry+bh+34;
+    body+=T(rx,sy,"output so far",{s:8,f:FAINT});
+    var stream=tr.slice(0,n).map(function(t){return t.out;}).join(" ");
+    body+=T(rx,sy+16,stream||"(nothing yet)",{s:11,f:INK,w:"600"});
+    /* state diagram */
+    var cx=W-140,cy=HDR+96,rr=44;
+    var pos={0:[cx-rr,cy],1:[cx,cy-rr],2:[cx,cy+rr],3:[cx+rr,cy]};
+    var sd="";
+    [0,1,2,3].forEach(function(s){
+      [0,1].forEach(function(mm){
+        var e=edge(s,mm),a=pos[s],c2=pos[e.next];
+        if(s===e.next)return;
+        var on=cur&&cur.from===s&&cur.m===mm;
+        sd+='<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+c2[0]+'" y2="'+c2[1]+'" stroke="'+
+          (on?RED:RULE)+'" stroke-width="'+(on?2:1)+'"/>';
+      });
+    });
+    [0,1,2,3].forEach(function(s){
+      var a=pos[s],here=(s===st);
+      sd+='<circle cx="'+a[0]+'" cy="'+a[1]+'" r="13" fill="'+(here?"var(--hl-yellow)":WHT)+
+        '" stroke="'+INK+'" stroke-width="1.5"/>'+T(a[0],a[1]+4,ST[s],{a:"middle",s:9,f:INK,w:"700"});
+    });
+    body+=sd+T(cx,HDR+3,"state diagram",{a:"middle",s:9,f:INK,w:"600"});
+    stage.innerHTML=svg(W,H,body);
+    var rows=tr.slice(0,n).map(function(t,k){
+      return "   "+(k+1)+"   m="+t.m+"   "+ST[t.from]+" → "+ST[t.to]+"   out "+t.out;
+    }).join("\n");
+    out.innerHTML=
+      "  message  "+b.join("")+"   ("+b.length+" bits)\n"+
+      "  encoded  <span class='hi'>"+(stream||"—")+"</span>\n"+
+      "  rate 1/2, constraint length 3, generators 7 and 5 octal\n"+
+      "  "+"".padEnd(48,"-")+"\n"+(rows||"   press step")+"\n"+
+      (n>=tr.length&&tr.length?"<span class='f'>  "+b.length+" bits in, "+(b.length*2)+" bits out. the last two bits of the\n"+
+        "  message are usually zeros, to flush the register back to Sa.</span>":"");
+  }
+  $("cv-step").onclick=function(){var b=bits();i=i<b.length?i+1:0;draw();};
+  $("cv-all").onclick=function(){i=bits().length;draw();};
+  $("cv-rst").onclick=function(){i=0;draw();};
+  $("cv-in").addEventListener("input",function(){i=0;draw();});
+  draw();
+})();
+
+/* ---------- LAB 47 Viterbi ---------- */
+(function(){
+  var out=$("vt-out"),stage=$("vt-stage");if(!out)return;
+  var step=0,rx=null,flipped=-1;
+  function bits(){return ($("vt-in").value||"").replace(/[^01]/g,"").slice(0,8).split("").map(Number);}
+  function tx(){return encode(bits()).map(function(t){return t.out;});}
+  function received(){
+    if(!rx){ rx=tx().slice(); }
+    return rx;
+  }
+  function decode(upto){
+    var r=received();
+    var m=[0,Infinity,Infinity,Infinity], surv=[[],[],[],[]];
+    var hist=[m.slice()];
+    for(var t=0;t<upto&&t<r.length;t++){
+      var nm=[Infinity,Infinity,Infinity,Infinity],ns=[[],[],[],[]];
+      for(var s=0;s<4;s++){
+        if(!isFinite(m[s]))continue;
+        for(var b=0;b<2;b++){
+          var e=edge(s,b);
+          var d=(e.out[0]!==r[t][0]?1:0)+(e.out[1]!==r[t][1]?1:0);
+          var cand=m[s]+d;
+          if(cand<nm[e.next]){nm[e.next]=cand;ns[e.next]=surv[s].concat([b]);}
+        }
+      }
+      m=nm;surv=ns;hist.push(m.slice());
+    }
+    var best=0;for(var s2=1;s2<4;s2++) if(m[s2]<m[best]) best=s2;
+    return {metrics:m,surv:surv,best:best,hist:hist,path:surv[best]};
+  }
+  function draw(){
+    var r=received(),L=r.length,d=decode(step);
+    var W=560,H=Math.max(180,60+4*38),HDR=14,left=52,colW=(W-left-20)/Math.max(1,L);
+    var body=T(left,HDR+3,"trellis: survivors only",{s:9,f:INK,w:"600"})+
+             T(W-14,HDR+3,"step "+step+" of "+L,{a:"end",s:9,f:RED,w:"600"});
+    var y0=HDR+26;
+    function SY(s){return y0+s*38;}
+    for(var s=0;s<4;s++){
+      body+=T(left-8,SY(s)+4,ST[s],{a:"end",s:9,f:FAINT});
+      body+='<line x1="'+left+'" y1="'+SY(s)+'" x2="'+(W-20)+'" y2="'+SY(s)+
+        '" stroke="'+RULE+'" stroke-width=".7" opacity=".6"/>';
+    }
+    /* redraw the survivor edges up to the current step */
+    var m=[0,Infinity,Infinity,Infinity],surv=[[],[],[],[]];
+    for(var t=0;t<step&&t<L;t++){
+      var nm=[Infinity,Infinity,Infinity,Infinity],ns=[[],[],[],[]],from=[null,null,null,null];
+      for(var s3=0;s3<4;s3++){
+        if(!isFinite(m[s3]))continue;
+        for(var b=0;b<2;b++){
+          var e=edge(s3,b);
+          var dd=(e.out[0]!==r[t][0]?1:0)+(e.out[1]!==r[t][1]?1:0);
+          var cand=m[s3]+dd;
+          if(cand<nm[e.next]){nm[e.next]=cand;ns[e.next]=surv[s3].concat([b]);from[e.next]={s:s3,b:b,d:dd};}
+        }
+      }
+      for(var k=0;k<4;k++){
+        if(!from[k])continue;
+        var x1=left+t*colW, x2=left+(t+1)*colW;
+        body+='<line x1="'+x1.toFixed(1)+'" y1="'+SY(from[k].s)+'" x2="'+x2.toFixed(1)+'" y2="'+SY(k)+
+          '" stroke="'+(from[k].b?RED:BLU)+'" stroke-width="1.6"/>';
+      }
+      m=nm;surv=ns;
+    }
+    for(var s4=0;s4<4;s4++){
+      for(var tt=0;tt<=step&&tt<=L;tt++){
+        var xx=left+tt*colW;
+        body+='<circle cx="'+xx.toFixed(1)+'" cy="'+SY(s4)+'" r="3" fill="'+
+          (tt===step&&s4===d.best?RED:INK)+'"/>';
+      }
+      if(step>0&&isFinite(d.metrics[s4]))
+        body+=T(left+step*colW+7,SY(s4)+4,d.metrics[s4],{s:9,f:s4===d.best?RED:FAINT,w:"600"});
+    }
+    for(var c=0;c<L;c++)
+      body+=T(left+(c+0.5)*colW,H-8,r[c],{a:"middle",s:8,f:(c===flipped?RED:FAINT),w:c===flipped?"700":"400"});
+    stage.innerHTML=svg(W,H,body);
+    var sent=bits(),got=d.path||[];
+    var done=step>=L;
+    var correct=done&&got.slice(0,sent.length).join("")===sent.join("");
+    out.innerHTML=
+      "  sent      "+sent.join("")+"\n"+
+      "  encoded   "+tx().join(" ")+"\n"+
+      "  received  "+r.map(function(x,k){return k===flipped?"<span class='r'>"+x+"</span>":x;}).join(" ")+
+        (flipped>=0?"   <span class='r'>← one bit flipped</span>":"")+"\n"+
+      "  "+"".padEnd(52,"-")+"\n"+
+      "  survivor metrics  "+ST.map(function(s5,k){
+        return s5+"="+(isFinite(d.metrics[k])?d.metrics[k]:"∞");}).join("  ")+"\n"+
+      "  best state now    <span class='hi'>"+ST[d.best]+"</span>   accumulated distance "+
+        (isFinite(d.metrics[d.best])?d.metrics[d.best]:"∞")+"\n"+
+      "  decoded so far    <span class='hi'>"+(got.join("")||"—")+"</span>\n"+
+      (done?(correct?"  <span class='g'>decoded correctly"+(flipped>=0?" despite the flipped bit — the code repaired it":"")+"</span>\n"
+                   :"  <span class='r'>decode differs from the message: too many errors for this code</span>\n"):"")+
+      "<span class='f'>  at each state only the lower-metric arrival survives; the other can never\n"+
+      "  overtake, because whatever follows is available to both equally.</span>";
+  }
+  $("vt-step").onclick=function(){var L=received().length;step=step<L?step+1:0;draw();};
+  $("vt-all").onclick=function(){step=received().length;draw();};
+  $("vt-err").onclick=function(){
+    var r=received();
+    if(!r.length)return;
+    var i2=Math.floor(Math.random()*r.length),j=Math.floor(Math.random()*2);
+    var s=r[i2].split("");s[j]=s[j]==="0"?"1":"0";r[i2]=s.join("");
+    flipped=i2;step=r.length;draw();};
+  $("vt-rst").onclick=function(){rx=null;flipped=-1;step=0;draw();};
+  $("vt-in").addEventListener("input",function(){rx=null;flipped=-1;step=0;draw();});
+  draw();
 })();
 
 })();
